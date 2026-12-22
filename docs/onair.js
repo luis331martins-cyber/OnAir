@@ -1,6 +1,7 @@
 import {PORTUGAL} from "./portugal.js";
 import * as leitor from "./leitor.js";
-const VERSAO="onair-v1";
+import * as conta from "./conta.js";
+const VERSAO="onair-v2";
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem("onair:"+k))??d}catch(e){return d}};
@@ -80,7 +81,7 @@ function pintarAgora(){
     $(x+"nome").textContent=agora.n;$(x+"estado").textContent=DIZER[e];
     if($(x+"logo").dataset.id!==agora.id){$(x+"logo").dataset.id=agora.id;$(x+"logo").replaceChildren(logo(agora))}
   }
-  if($("cfav").firstChild?.dataset.fav!==agora.id)$("cfav").replaceChildren(coracao(agora));
+  if($("cfav").firstChild?.dataset.fav!==agora.id)$("cfav").replaceChildren(coracao(agora,true));
   for(const b of ["tocar","mtocar"])$(b).setAttribute("aria-label",soa?"Parar":"Tocar");
   for(const b of document.querySelectorAll("[data-radio]")){const a=b.dataset.radio===agora.id;b.classList.toggle("atual",a);b.setAttribute("aria-current",a)}
   document.title=soa?agora.n+" · OnAir":"OnAir";
@@ -95,27 +96,36 @@ if("mediaSession" in navigator)for(const [a,f] of [["play",tocarDeNovo],["pause"
 Object.assign(leitor.comandos,{tocar:tocarDeNovo,parar:()=>leitor.parar(),anterior:()=>saltar(-1),seguinte:()=>saltar(1)});
 
 /* ---------- peças ---------- */
+const CORES=["#c2341f","#1f5fbf","#1b7a4b","#7a3fb0","#a8540a","#0f7285","#b0306a","#3d4a5c"];
 function logo(r){
   const c=el("span","logo",miolo(r.n).split(" ").map(p=>p[0]).join("").slice(0,2).toUpperCase()||"♪");c.setAttribute("aria-hidden","true");
-  if(r.l){const i=new Image();i.alt="";i.loading="lazy";i.decoding="async";i.referrerPolicy="no-referrer";i.onload=()=>c.classList.add("tem");i.onerror=()=>i.remove();i.src=r.l;c.append(i)}
+  /* sem logótipo: uma cor sempre igual para a mesma rádio */
+  c.style.backgroundColor=CORES[[...r.n].reduce((s,x)=>s+x.codePointAt(0),0)%CORES.length];
+  if(r.l){const i=new Image();i.alt="";i.loading="lazy";i.decoding="async";i.referrerPolicy="no-referrer";i.onload=()=>{c.classList.add("tem");c.style.backgroundColor=""};i.onerror=()=>i.remove();i.src=r.l;c.append(i)}
   return c;
 }
 const ehFav=r=>favs.some(f=>f.id===r.id);
-function coracao(r){
+/* n: a lista nova; daConta: veio de lá, não é preciso mandá-la de volta */
+function mudarFavs(n,daConta){
+  favs=n.map(atual);gravar("favoritas",favs);
+  if(!daConta&&ler("conta",null)){gravar("porenviar",true);enviar()}
+  for(const x of document.querySelectorAll("[data-fav]"))x.setAttribute("aria-pressed",favs.some(f=>f.id===x.dataset.fav));
+  pintarMostrador();if(separador==="favoritas")mostrar();
+}
+function coracao(r,grande){
   const b=el("button","fav"), sim=ehFav(r);b.type="button";b.dataset.fav=r.id;
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.6 13a4.9 4.9 0 0 1 7-6.9l.4.4.4-.4a4.9 4.9 0 0 1 7 6.9z"/></svg>';
+  if(grande)b.append(el("span","por","Juntar às favoritas"),el("span","tirar","Nas favoritas"));
   b.setAttribute("aria-pressed",sim);b.setAttribute("aria-label","Favorita: "+r.n);
   b.onclick=()=>{
-    favs=ehFav(r)?favs.filter(f=>f.id!==r.id):[...favs,r];gravar("favoritas",favs);
-    for(const x of document.querySelectorAll("[data-fav]"))if(x.dataset.fav===r.id)x.setAttribute("aria-pressed",ehFav(r));
-    pintarMostrador();
-    if(separador==="favoritas")mostrar();
+    const tinha=ehFav(r);mudarFavs(tinha?favs.filter(f=>f.id!==r.id):[...favs,r]);
+    aviso(tinha?r.n+" saiu das favoritas.":r.n+" está nas favoritas.");
   };
   return b;
 }
 function cartao(r,lista){
   const d=el("div","radio"), b=el("button","abrir"), t=el("span","textos");
-  b.type="button";b.dataset.radio=r.id;t.append(el("strong","",r.n),el("small","",r.s||""));b.append(logo(r),t);
+  b.type="button";b.dataset.radio=r.id;t.append(el("strong","",r.n));if(!r.id.startsWith("pt:")&&r.s)t.append(el("small","",r.s));b.append(logo(r),t);
   if(agora?.id===r.id){b.classList.add("atual");b.setAttribute("aria-current","true")}
   b.onclick=()=>tocarOuParar(r,lista);
   d.append(b,coracao(r));return d;
@@ -127,8 +137,8 @@ function seccao(titulo,rs){
 /* capas grandes, para as rádios principais */
 function prateleira(titulo,rs){
   const s=el("section"), f=el("div","fila");s.append(el("h2","",titulo),f);
-  f.append(...rs.map(r=>{const b=el("button"), t=el("span","textos");b.type="button";b.dataset.radio=r.id;t.append(el("strong","",r.n));b.append(logo(r),t);
-    b.classList.toggle("atual",agora?.id===r.id);b.onclick=()=>tocarOuParar(r,rs);return b}));
+  f.append(...rs.map(r=>{const c=el("div","capa"), b=el("button"), t=el("span","textos");b.type="button";b.dataset.radio=r.id;t.append(el("strong","",r.n));b.append(logo(r),t);
+    b.classList.toggle("atual",agora?.id===r.id);b.onclick=()=>tocarOuParar(r,rs);c.append(b,coracao(r));return c}));
   return s;
 }
 const tocarOuParar=(r,lista)=>agora?.id===r.id&&leitor.estado!=="parada"?leitor.alternar():ouvir(r,lista);
@@ -236,6 +246,82 @@ $("grande").addEventListener("touchmove",e=>{if(puxao!=null)$("grande").style.tr
 for(const f of ["touchend","touchcancel"])$("grande").addEventListener(f,e=>{if(puxao==null)return;const d=e.changedTouches[0].clientY-puxao;puxao=null;$("grande").style.transform="";if(f==="touchend"&&d>110)$("grande").close()});
 $("mtocar").onclick=alternar;$("mdepois").onclick=()=>saltar(1);
 $("tocar").onclick=alternar;$("antes").onclick=()=>saltar(-1);$("depois").onclick=()=>saltar(1);
+
+/* ---------- conta: as mesmas favoritas em todos os aparelhos ---------- */
+const paraConta=()=>favs.map(({id,n,u,s,l,pais})=>({id,n,u,s,l,pais}));
+async function enviar(){
+  if(!conta.ligado()||!ler("porenviar",false))return;
+  const l=JSON.stringify(paraConta());
+  try{await conta.escrever(paraConta());if(l===JSON.stringify(paraConta()))gravar("porenviar",false)}catch(e){}
+}
+function daConta(l){
+  const c=ler("conta",null);if(!c)return;
+  if(ler("juntar",null)===c.uid){ /* acabou de entrar: junta as deste aparelho às da conta */
+    localStorage.removeItem("onair:juntar");
+    const n=[...l||[],...favs.filter(f=>!(l||[]).some(x=>x.id===f.id))];
+    return mudarFavs(n,!!l&&n.length===l.length);
+  }
+  if(ler("porenviar",false))return enviar();
+  if(l&&JSON.stringify(l.map(r=>r.id))!==JSON.stringify(favs.map(r=>r.id)))mudarFavs(l,true);
+}
+let aLigar=null;
+const ligarConta=()=>aLigar||=(async()=>{
+  /* dados() pode chegar antes de se saber o nome: espera por ele */
+  let pronta;const espera=new Promise(ok=>{pronta=ok});
+  const c=await conta.ligar({dados:l=>espera.then(()=>daConta(l)),cair:pintarConta});
+  if(c){
+    const ultima=ler("ultimaconta",null);
+    if(!ler("conta",null)){
+      /* outra pessoa neste aparelho: ficam só as favoritas da conta dela */
+      if(ultima&&ultima!==c.uid){favs=[];gravar("favoritas",[]);gravar("porenviar",false)}
+      gravar("juntar",c.uid);
+    }
+    gravar("conta",c);gravar("ultimaconta",c.uid);
+  }else localStorage.removeItem("onair:conta");
+  pronta();pintarConta();return c;
+})().finally(()=>{aLigar=null});
+function pintarConta(){
+  const c=ler("conta",null);
+  $("conta").classList.toggle("dentro",!!c);$("inicial").textContent=c?c.nome[0].toUpperCase():"";
+  $("conta").setAttribute("aria-label",c?"Conta: "+c.nome:"Entrar na conta");
+  $("fora").hidden=!!c;$("dentro").hidden=!c;
+  if(c){$("quem").textContent=c.nome;$("sinc").textContent=conta.ligado()?"As tuas favoritas estão guardadas na conta.":"Sem ligação à conta. As favoritas seguem quando houver rede."}
+}
+const PORQUE=[[/^casa$/,"Esse e-mail é da app Casa Martins. Usa outro, ou só um nome."],[/email-already/,"Já existe uma conta com esse nome. Se é tua, toca em Entrar."],
+  [/weak-password/,"A palavra-passe tem de ter pelo menos 6 letras ou números."],[/invalid-email|missing-email/,"Escreve um e-mail, ou um nome só com letras e números."],
+  [/too-many/,"Demasiadas tentativas. Espera uns minutos."],[/invalid|wrong|not-found|missing-password/,"O nome ou a palavra-passe não estão certos."]];
+const porque=e=>PORQUE.find(([r])=>r.test(e.code||e.message))?.[1]||"Não consegui ligar. Vê se tens internet e tenta outra vez.";
+let nova=false;
+function modo(n){
+  nova=n;$("ctitulo").textContent=n?"Criar conta":"Entrar";$("cok").textContent=n?"Criar conta":"Entrar";
+  $("ctroca").textContent=n?"Já tenho conta":"Criar uma conta nova";$("esqueci").hidden=n;$("csenha").autocomplete=n?"new-password":"current-password";$("cerro").textContent="";
+}
+$("conta").onclick=()=>{modo(false);pintarConta();$("dconta").showModal()};
+$("ctroca").onclick=()=>modo(!nova);
+$("fconta").onsubmit=async e=>{
+  e.preventDefault();if($("cok").disabled)return;
+  $("cok").disabled=true;$("cerro").textContent="Um momento…";
+  try{
+    await conta.entrar($("cnomeconta").value,$("csenha").value,nova);
+    const c=await ligarConta();if(!c)throw new Error("rede");
+    $("csenha").value="";$("dconta").close();aviso(`Olá, ${c.nome}. As tuas favoritas ficam na conta.`);
+  }catch(x){$("cerro").textContent=porque(x)}
+  $("cok").disabled=false;
+};
+$("esqueci").onclick=async()=>{
+  const q=$("cnomeconta").value;
+  if(!q.includes("@")){$("cerro").textContent="Só dá para recuperar contas criadas com e-mail. Escreve-o em cima.";return}
+  try{await conta.recuperar(q);$("cerro").textContent="Se houver conta com esse e-mail, chega lá uma mensagem para escolheres outra palavra-passe."}catch(x){$("cerro").textContent=porque(x)}
+};
+$("sair").onclick=async()=>{
+  await Promise.race([enviar(),new Promise(ok=>setTimeout(ok,3000))]);
+  try{await conta.sair()}catch(x){aviso("Preciso de internet para sair da conta.");return}
+  for(const k of ["conta","juntar"])localStorage.removeItem("onair:"+k);
+  pintarConta();$("dconta").close();aviso("Saíste da conta. As favoritas continuam neste aparelho.");
+};
+const religar=()=>{if(ler("conta",null)&&!document.hidden)conta.ligado()?enviar():ligarConta().catch(()=>{})};
+addEventListener("online",religar);document.addEventListener("visibilitychange",religar);
+pintarConta();religar();
 
 /* ---------- desligar sozinho ---------- */
 let fim=0;
