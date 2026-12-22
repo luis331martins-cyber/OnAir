@@ -1,7 +1,7 @@
 import {PORTUGAL} from "./portugal.js";
 import * as leitor from "./leitor.js";
 import * as conta from "./conta.js";
-const VERSAO="onair-v9";
+const VERSAO="onair-v10";
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem("onair:"+k))??d}catch(e){return d}};
@@ -284,7 +284,7 @@ const ligarConta=()=>aLigar||=(async()=>{
 })().finally(()=>{aLigar=null});
 function pintarConta(){
   const c=ler("conta",null);
-  $("conta").hidden=!!c;for(const i of ["quemsou","mudarsenha","terminar"])$(i).hidden=!c;
+  $("conta").hidden=!!c;for(const i of ["quemsou","botoesconta"])$(i).hidden=!c;
   if(c){$("inicial").textContent=c.nome[0].toUpperCase();$("contanome").textContent=c.nome;
     $("contasub").textContent=conta.ligado()?"As tuas favoritas estão guardadas na conta.":"Sem ligação à conta. As favoritas seguem quando houver rede."}
 }
@@ -294,11 +294,15 @@ const PORQUE=[[/^casa$/,"Esse e-mail é da app Casa Martins. Usa outro, ou só u
 const porque=e=>PORQUE.find(([r])=>r.test(e.code||e.message))?.[1]||"Não consegui ligar. Vê se tens internet e tenta outra vez.";
 let nova=false;
 function modo(n){
-  nova=n;$("ctitulo").textContent=n?"Criar conta":"Entrar";$("cok").textContent=n?"Criar conta":"Entrar";
-  $("ctroca").textContent=n?"Já tenho conta":"Criar uma conta nova";$("esqueci").hidden=n;$("csenha").autocomplete=n?"new-password":"current-password";$("cerro").textContent="";
+  nova=n;$("ctitulo").textContent=n?"Criar conta":"Entrar na OnAir";$("cok").textContent=n?"Criar conta":"Entrar";
+  for(const b of $("modos").children)b.setAttribute("aria-pressed",!!b.dataset.m===n);
+  $("esqueci").hidden=n;$("csenha").autocomplete=n?"new-password":"current-password";$("csenha").placeholder=n?"Palavra-passe (6 ou mais)":"Palavra-passe";$("cerro").textContent="";
 }
 $("conta").onclick=()=>{modo(false);$("dconta").showModal()};
-$("ctroca").onclick=()=>modo(!nova);
+$("modos").onclick=e=>{const b=e.target.closest("button");if(b)modo(!!b.dataset.m)};
+const ver=(b,sim)=>{b.setAttribute("aria-pressed",sim);b.previousElementSibling.type=sim?"text":"password"};
+for(const b of document.querySelectorAll(".olho"))b.onclick=()=>ver(b,b.getAttribute("aria-pressed")!=="true");
+for(const i of ["dconta","dsenha"])$(i).addEventListener("close",()=>{for(const b of $(i).querySelectorAll(".olho"))ver(b,false)});
 $("fconta").onsubmit=async e=>{
   e.preventDefault();if($("cok").disabled)return;
   $("cok").disabled=true;$("cerro").textContent="Um momento…";
@@ -403,13 +407,16 @@ $("datualizar").onclick=async()=>{
   }catch(e){dizer("Não consegui ver se há versão nova. Vê se tens rede.");b.disabled=false;return}
   porAtualizar(b,dizer);
 };
-$("novidade").onclick=()=>porAtualizar($("novidade"),t=>{$("novidade").textContent=t});
-let vistoEm=0;
+/* O balão sai da roda dentada. "Agora não" cala-o para essa versão; fica o pontinho na roda. */
+let vistoEm=0, calada="";
+$("novidade").onclick=()=>{$("bdepois").hidden=true;porAtualizar($("novidade"),x=>{$("btexto").textContent=x}).then(()=>{$("bdepois").hidden=false})};
+$("bdepois").onclick=async()=>{$("balao").hidden=true;try{calada=await publicada()}catch(e){}};
 async function haNova(){
-  if(document.hidden||Date.now()-vistoEm<6e5)return;
-  vistoEm=Date.now();try{$("novidade").hidden=await publicada()===VERSAO}catch(e){vistoEm=0}
+  if(document.hidden||Date.now()-vistoEm<15e3||$("novidade").disabled)return;
+  vistoEm=Date.now();
+  try{const v=await publicada(), ha=v!==VERSAO;$("definir").classList.toggle("nova",ha);$("balao").hidden=!ha||v===calada}catch(e){vistoEm=0}
 }
-setTimeout(haNova,3000);document.addEventListener("visibilitychange",haNova);setInterval(haNova,36e5);
+setTimeout(haNova,2000);document.addEventListener("visibilitychange",haNova);addEventListener("pageshow",haNova);addEventListener("online",haNova);setInterval(haNova,6e4);
 let retomar=false;try{retomar=!!sessionStorage.getItem("onair:retomar");sessionStorage.removeItem("onair:retomar")}catch(e){}
 
 mostrar();pintarMostrador();

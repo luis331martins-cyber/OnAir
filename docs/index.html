@@ -140,7 +140,13 @@ dialog a.cheio{display:flex;align-items:center;justify-content:center;text-decor
 .fechar{margin-top:12px;min-height:52px;border-radius:26px;background:var(--campo);width:100%;font-weight:600}
 @media(min-width:700px){dialog{margin:auto;border-radius:34px;padding-bottom:22px}}
 
-#novidade{width:100%;max-width:560px;min-height:50px;margin:4px 0 10px;border-radius:18px;background:var(--cor);color:var(--naCor);font-weight:600}
+#balao{position:fixed;z-index:4;top:calc(var(--t) + 54px);right:max(env(safe-area-inset-right,0px),12px);width:min(310px,calc(100% - 24px));padding:16px;border-radius:26px;background:var(--cor);color:var(--naCor);box-shadow:var(--sombra);transform-origin:calc(100% - 26px) -10px;animation:balao .45s cubic-bezier(.2,1.3,.4,1)}
+#balao::before{content:"";position:absolute;top:-8px;right:17px;width:20px;height:20px;border-radius:5px;background:inherit;transform:rotate(45deg)}
+#balao[hidden]{display:none}#balao>*{position:relative}#balao strong{display:block;font-size:18px}#balao small{display:block;font-size:15px;margin-top:2px}
+#balao div{display:flex;gap:8px;margin-top:14px}#balao button{flex:1;min-height:44px;border-radius:22px;font-weight:600;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}#balao #novidade{background:var(--naCor);color:var(--cor);box-shadow:none}#balao button:disabled{opacity:.6}
+#definir.nova::before{content:"";position:absolute;top:-1px;right:-1px;width:12px;height:12px;border-radius:50%;background:var(--cor);border:2px solid var(--fundo)}
+@keyframes balao{from{opacity:0;transform:scale(.3)}}
+@media(prefers-reduced-motion:reduce){#balao{animation:none}}
 
 /* fundo: a luz do logótipo ao canto, com as ondas a sair; só com CSS, na cor da app */
 body::before,body::after{content:"";position:fixed;z-index:-1;inset:0;height:100vh;height:100lvh;pointer-events:none}
@@ -164,7 +170,7 @@ dialog{max-height:94dvh}
 .op input:checked{background:var(--cor)}.op input:checked::after{transform:translateX(20px)}
 #cores{display:flex;gap:4px}#cores button{width:36px;height:44px;display:grid;place-items:center}
 #cores i{width:26px;height:26px;border-radius:50%}#cores [aria-pressed=true] i{box-shadow:0 0 0 2.5px var(--folha),0 0 0 5px currentColor}
-#inicial{flex:none!important;width:42px;height:42px;border-radius:50%;background:var(--cor);color:var(--naCor);display:grid;place-items:center;font-weight:700;font-size:19px}
+#inicial{flex:none;width:52px;height:52px;border-radius:50%;background:var(--cor);color:var(--naCor);display:grid;place-items:center;font-weight:700;font-size:23px}
 #creditos{font-size:13px;text-align:center;padding:10px 12px 0}#creditos a{color:inherit}
 [data-letras=grandes] body{font-size:20px}
 [data-letras=grandes] .grelha{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
@@ -172,7 +178,7 @@ dialog{max-height:94dvh}
 [data-letras=grandes] h2{font-size:26px;line-height:32px}[data-letras=grandes] nav button{font-size:13px}
 [data-letras=grandes] #leitor strong{font-size:19px}[data-letras=grandes] #leitor small,[data-letras=grandes] .op small{font-size:16px}
 
-.op[hidden],.formulario input[hidden]{display:none}.perigo{color:#c4211a}[data-tema=escuro] .perigo{color:#ff6b61}
+.formulario input[hidden],.perfil [hidden]{display:none!important}.perigo{color:#c4211a}[data-tema=escuro] .perigo{color:#ff6b61}
 #definicoes .nota{margin:0;padding:0 16px;font-size:14px}
 .op>.rot:first-child{flex:none}.seg{display:flex;flex:1;min-width:0;background:var(--linha);border-radius:12px;padding:2px}.seg button{flex:1;min-width:0;min-height:44px;border-radius:10px;font-size:15px}
 .seg [aria-pressed=true]{background:#fff;font-weight:600;box-shadow:0 1px 4px #0003}[data-tema=escuro] .seg [aria-pressed=true]{background:#6b6b70}
@@ -200,7 +206,17 @@ dialog{max-height:94dvh}
 #acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:0 16px}#cfav{display:flex}
 #dormir,#cfav .fav{width:auto;height:auto;min-height:46px;padding:0 16px;border-radius:23px;background:var(--campo);display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500}
 .fav .tirar,.fav[aria-pressed=true] .por{display:none}.fav[aria-pressed=true] .tirar{display:inline}
-.formulario{display:grid;gap:10px}.formulario input{height:52px;border:0;border-radius:14px;background:var(--campo);padding:0 16px;width:100%;font-size:17px}
+.formulario{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.campo{display:flex;align-items:center;gap:10px;height:56px;padding:0 8px 0 20px;border-radius:28px;background:var(--campo)}.campo:focus-within{box-shadow:0 0 0 2px var(--cor)}
+.campo svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--fraca);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.campo input{flex:1;min-width:0;height:100%;border:0;background:none;outline:0;padding:0;font-size:17px;color:inherit}
+.olho{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center}.olho[aria-pressed=true] .risco{display:none}
+.cartao{width:calc(100% - 24px);max-width:420px;margin:auto;border-radius:38px;padding:20px 22px 18px;text-align:center}
+.cartao .fechar{margin-top:6px}.cartao h2{padding:0 0 6px;font-size:24px}.cartao .marca{display:block;margin:0 auto 8px;border-radius:50%}.cartao .seg{margin-bottom:14px}.cartao .cheio{min-height:56px;border-radius:28px;font-size:18px}
+#modos{border-radius:26px;padding:3px}#modos button{border-radius:23px;min-height:46px;font-size:16px}
+.perfil{border-radius:32px;padding:14px}.perfil #conta,#quemsou{display:flex;align-items:center;gap:14px;width:100%;text-align:left}.perfil img{border-radius:50%;flex:none}
+.perfil strong,.perfil small{display:block;overflow-wrap:anywhere}.perfil small{color:var(--fraca);font-size:14px;line-height:1.3}
+#botoesconta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#botoesconta button{flex:1 1 auto;min-height:46px;padding:0 14px;border-radius:23px;background:var(--folha);font-weight:600;font-size:15px}
 .formulario .cheio{width:100%}.erro{min-height:22px;margin:0;color:var(--letra);font-size:15px;text-align:center}.simples{min-height:44px;color:var(--cor);width:100%}
 #dconta p{text-align:center}#quem{display:block;text-align:center;font-size:20px;padding-bottom:6px;overflow-wrap:anywhere}
 #dormir svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
@@ -213,7 +229,6 @@ dialog{max-height:94dvh}
 </head>
 <body>
 <header id="barra" class="vidro"><div class="meio"><span id="titulinho" aria-hidden="true"></span><span id="cantos"><button id="instalar" type="button" hidden>Instalar</button><button id="definir" type="button" aria-label="Definições"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.9v3.2M12 18.9v3.2M1.9 12h3.2M18.9 12h3.2M4.86 4.86l2.26 2.26M16.88 16.88l2.26 2.26M4.86 19.14l2.26-2.26M16.88 7.12l2.26-2.26"/><circle cx="12" cy="12" r="6.4"/><circle class="luz" cx="12" cy="12" r="2.2"/></svg></button></span></div></header>
-<div class="meio"><button id="novidade" type="button" hidden>Há uma versão nova. Atualizar</button></div>
 <h1 id="titulo" class="meio"></h1>
 <div id="pbusca" class="meio" hidden><form id="busca" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" placeholder="Rádios de todo o mundo" aria-label="Procurar uma rádio" autocomplete="off" enterkeyhint="search"><button id="limpar" type="button" aria-label="Limpar" hidden><i aria-hidden="true">×</i></button></form></div>
 <div id="filtros" class="meio" hidden><select id="pais" aria-label="País"></select><div id="generos" role="group" aria-label="Género"></div></div>
@@ -246,12 +261,14 @@ dialog{max-height:94dvh}
   <div class="quadro"><button type="button" data-min="15">15 minutos</button><button type="button" data-min="30">30 minutos</button><button type="button" data-min="45">45 minutos</button><button type="button" data-min="60">1 hora</button><button type="button" data-min="0" id="semtempo">Não desligar</button></div>
   <button type="button" class="fechar" data-fechar>Cancelar</button></dialog>
 
+<div id="balao" role="status" hidden><span><strong>Há uma versão nova</strong><small id="btexto">Demora só uns segundos.</small></span>
+  <div><button id="novidade" type="button">Atualizar</button><button id="bdepois" type="button">Agora não</button></div></div>
+
 <dialog id="definicoes" aria-labelledby="dtitulo"><h2 id="dtitulo">Definições</h2>
   <h3>A tua conta</h3>
-  <div class="grupo"><button id="conta" class="op" type="button"><span><span>Entrar ou criar conta</span><small>As mesmas favoritas em todos os aparelhos. Serve a do Rumo.</small></span></button>
-    <div id="quemsou" class="op" hidden><span id="inicial" aria-hidden="true"></span><span><span id="contanome"></span><small id="contasub"></small></span></div>
-    <button id="mudarsenha" class="op" type="button" hidden><span>Mudar palavra-passe</span></button>
-    <button id="terminar" class="op perigo" type="button" hidden><span>Terminar sessão</span></button></div>
+  <div class="grupo perfil"><button id="conta" type="button"><img src="icons/onair-192.png" alt="" width="52" height="52"><span><strong>Entrar ou criar conta</strong><small>As mesmas favoritas em todos os aparelhos. Serve a do Rumo.</small></span></button>
+    <div id="quemsou" hidden><span id="inicial" aria-hidden="true"></span><span><strong id="contanome"></strong><small id="contasub"></small></span></div>
+    <div id="botoesconta" hidden><button id="mudarsenha" type="button">Mudar palavra-passe</button><button id="terminar" class="perigo" type="button">Terminar sessão</button></div></div>
   <h3>A app</h3>
   <div class="grupo">
     <button id="dinstalar" class="op" type="button"><span>Instalar no telemóvel</span></button>
@@ -272,26 +289,28 @@ dialog{max-height:94dvh}
   <p id="creditos">Rádios do mundo: <a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a>. Portuguesas: <a href="https://github.com/LITUATUI/M3UPT" target="_blank" rel="noopener">M3UPT</a>.</p>
   <button type="button" class="fechar" data-fechar>Fechar</button></dialog>
 
-<dialog id="dsenha" aria-labelledby="stitulo"><h2 id="stitulo">Mudar palavra-passe</h2>
+<dialog id="dsenha" class="cartao" aria-labelledby="stitulo"><h2 id="stitulo">Mudar palavra-passe</h2>
   <p>É a mesma do Rumo: muda nas duas apps. Nos outros aparelhos vais ter de entrar outra vez.</p>
   <form id="fsenha" class="formulario"><input id="squem" autocomplete="username" hidden>
-    <input id="satual" type="password" aria-label="Palavra-passe de agora" placeholder="Palavra-passe de agora" autocomplete="current-password" required>
-    <input id="snova" type="password" aria-label="Palavra-passe nova" placeholder="Palavra-passe nova" autocomplete="new-password" minlength="6" required>
-    <input id="soutra" type="password" aria-label="Repete a nova" placeholder="Repete a nova" autocomplete="new-password" minlength="6" required>
+    <div class="campo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="10" rx="3"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></svg><input id="satual" type="password" aria-label="Palavra-passe de agora" placeholder="Palavra-passe de agora" autocomplete="current-password" required><button class="olho" type="button" aria-label="Mostrar a palavra-passe" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 20 20 4"/></svg></button></div>
+    <div class="campo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="10" rx="3"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></svg><input id="snova" type="password" aria-label="Palavra-passe nova" placeholder="Palavra-passe nova" autocomplete="new-password" minlength="6" required><button class="olho" type="button" aria-label="Mostrar a palavra-passe" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 20 20 4"/></svg></button></div>
+    <div class="campo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="10" rx="3"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></svg><input id="soutra" type="password" aria-label="Repete a nova" placeholder="Repete a nova" autocomplete="new-password" minlength="6" required><button class="olho" type="button" aria-label="Mostrar a palavra-passe" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 20 20 4"/></svg></button></div>
     <p id="serro" class="erro" role="status"></p><button id="sok" class="cheio">Mudar</button></form>
   <button type="button" class="fechar" data-fechar>Cancelar</button></dialog>
 
-<dialog id="dsair" aria-labelledby="satitulo"><h2 id="satitulo">Terminar sessão?</h2>
+<dialog id="dsair" class="cartao" aria-labelledby="satitulo"><h2 id="satitulo">Terminar sessão?</h2>
   <p>As favoritas ficam neste aparelho e na tua conta. Para voltares a entrar, precisas da palavra-passe.</p>
   <button id="sair" class="fechar perigo" type="button">Terminar sessão</button>
   <button type="button" class="fechar" data-fechar>Cancelar</button></dialog>
 
-<dialog id="dconta" aria-labelledby="ctitulo">
-  <div id="fora"><h2 id="ctitulo">Entrar</h2><p>Com conta tens as mesmas favoritas em todos os aparelhos. Se já tens conta do Rumo, usa a mesma.</p>
-    <form id="fconta" class="formulario"><input id="cnomeconta" aria-label="Nome ou e-mail" placeholder="Nome ou e-mail" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required>
-      <input id="csenha" type="password" aria-label="Palavra-passe" placeholder="Palavra-passe" autocomplete="current-password" minlength="6" required>
-      <p id="cerro" class="erro" role="status"></p><button id="cok" class="cheio">Entrar</button>
-      <button id="ctroca" class="simples" type="button">Criar uma conta nova</button><button id="esqueci" class="simples" type="button">Esqueci-me da palavra-passe</button></form></div>
+<dialog id="dconta" class="cartao" aria-labelledby="ctitulo">
+  <img class="marca" src="icons/onair-192.png" alt="" width="60" height="60"><h2 id="ctitulo">Entrar na OnAir</h2><p>As mesmas favoritas em todos os aparelhos. Se já tens conta do Rumo, usa a mesma.</p>
+  <div id="modos" class="seg" role="group" aria-label="Entrar ou criar conta"><button type="button" data-m="">Entrar</button><button type="button" data-m="nova">Criar conta</button></div>
+  <form id="fconta" class="formulario">
+    <label class="campo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg><input id="cnomeconta" aria-label="Nome ou e-mail" placeholder="Nome ou e-mail" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
+    <div class="campo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="10" rx="3"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/></svg><input id="csenha" type="password" aria-label="Palavra-passe" placeholder="Palavra-passe" autocomplete="current-password" minlength="6" required><button class="olho" type="button" aria-label="Mostrar a palavra-passe" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 20 20 4"/></svg></button></div>
+    <p id="cerro" class="erro" role="status"></p><button id="cok" class="cheio">Entrar</button>
+    <button id="esqueci" class="simples" type="button">Esqueci-me da palavra-passe</button></form>
   <button type="button" class="fechar" data-fechar>Fechar</button></dialog>
 
 <dialog id="comoinstalar" aria-labelledby="ititulo"><h2 id="ititulo">Instalar a OnAir</h2>
