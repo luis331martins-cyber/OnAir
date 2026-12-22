@@ -1,7 +1,7 @@
 import {PORTUGAL} from "./portugal.js";
 import * as leitor from "./leitor.js";
 import * as conta from "./conta.js";
-const VERSAO="onair-v6";
+const VERSAO="onair-v7";
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem("onair:"+k))??d}catch(e){return d}};
@@ -284,11 +284,9 @@ const ligarConta=()=>aLigar||=(async()=>{
 })().finally(()=>{aLigar=null});
 function pintarConta(){
   const c=ler("conta",null);
-  $("inicial").hidden=!c;$("inicial").textContent=c?c.nome[0].toUpperCase():"";
-  $("contanome").textContent=c?c.nome:"Entrar na conta";
-  $("contasub").textContent=c?"A tua conta":"As mesmas favoritas em todos os aparelhos. Serve a do Rumo.";
-  $("fora").hidden=!!c;$("dentro").hidden=!c;
-  if(c){$("quem").textContent=c.nome;$("sinc").textContent=conta.ligado()?"As tuas favoritas estão guardadas na conta.":"Sem ligação à conta. As favoritas seguem quando houver rede."}
+  $("conta").hidden=!!c;for(const i of ["quemsou","mudarsenha","terminar"])$(i).hidden=!c;
+  if(c){$("inicial").textContent=c.nome[0].toUpperCase();$("contanome").textContent=c.nome;
+    $("contasub").textContent=conta.ligado()?"As tuas favoritas estão guardadas na conta.":"Sem ligação à conta. As favoritas seguem quando houver rede."}
 }
 const PORQUE=[[/^casa$/,"Esse e-mail é da app Casa Martins. Usa outro, ou só um nome."],[/email-already/,"Já existe uma conta com esse nome. Se é tua, toca em Entrar."],
   [/weak-password/,"A palavra-passe tem de ter pelo menos 6 letras ou números."],[/invalid-email|missing-email/,"Escreve um e-mail, ou um nome só com letras e números."],
@@ -299,7 +297,7 @@ function modo(n){
   nova=n;$("ctitulo").textContent=n?"Criar conta":"Entrar";$("cok").textContent=n?"Criar conta":"Entrar";
   $("ctroca").textContent=n?"Já tenho conta":"Criar uma conta nova";$("esqueci").hidden=n;$("csenha").autocomplete=n?"new-password":"current-password";$("cerro").textContent="";
 }
-$("conta").onclick=()=>{modo(false);pintarConta();$("dconta").showModal()};
+$("conta").onclick=()=>{modo(false);$("dconta").showModal()};
 $("ctroca").onclick=()=>modo(!nova);
 $("fconta").onsubmit=async e=>{
   e.preventDefault();if($("cok").disabled)return;
@@ -316,11 +314,22 @@ $("esqueci").onclick=async()=>{
   if(!q.includes("@")){$("cerro").textContent="Só dá para recuperar contas criadas com e-mail. Escreve-o em cima.";return}
   try{await conta.recuperar(q);$("cerro").textContent="Se houver conta com esse e-mail, chega lá uma mensagem para escolheres outra palavra-passe."}catch(x){$("cerro").textContent=porque(x)}
 };
+$("mudarsenha").onclick=()=>{$("fsenha").reset();$("squem").value=ler("conta",null)?.nome||"";$("serro").textContent="";$("dsenha").showModal()};
+$("fsenha").onsubmit=async e=>{
+  e.preventDefault();if($("sok").disabled)return;
+  if($("snova").value!==$("soutra").value){$("serro").textContent="As duas palavras-passe novas não são iguais.";return}
+  $("sok").disabled=true;$("serro").textContent="Um momento…";
+  try{await conta.mudarSenha($("satual").value,$("snova").value);$("fsenha").reset();$("dsenha").close();aviso("Palavra-passe mudada. Serve também no Rumo.")}
+  catch(x){$("serro").textContent=/invalid|wrong/.test(x.code||"")?"A palavra-passe de agora não está certa.":porque(x)}
+  $("sok").disabled=false;
+};
+$("terminar").onclick=()=>$("dsair").showModal();
 $("sair").onclick=async()=>{
+  if($("sair").disabled)return;$("sair").disabled=true;
   await Promise.race([enviar(),new Promise(ok=>setTimeout(ok,3000))]);
-  try{await conta.sair()}catch(x){aviso("Preciso de internet para sair da conta.");return}
+  try{await conta.sair()}catch(x){aviso("Preciso de internet para terminar a sessão.");return}finally{$("sair").disabled=false}
   for(const k of ["conta","juntar"])localStorage.removeItem("onair:"+k);
-  pintarConta();$("dconta").close();aviso("Saíste da conta. As favoritas continuam neste aparelho.");
+  pintarConta();$("dsair").close();aviso("Sessão terminada. As favoritas continuam neste aparelho.");
 };
 const religar=()=>{if(ler("conta",null)&&!document.hidden)conta.ligado()?enviar():ligarConta().catch(()=>{})};
 addEventListener("online",religar);document.addEventListener("visibilitychange",religar);
@@ -353,8 +362,9 @@ $("instalar").onclick=$("dinstalar").onclick=async()=>{
 /* ---------- definições: ficam neste aparelho ---------- */
 const nr=v=>v.replace("onair-v","");
 const definir=(k,v)=>{def[k]=v;gravar("definicoes",def);aspeto()};
-$("dtema").value=def.tema||"";$("dinicio").value=def.inicio||"";$("dletras").checked=!!def.letras;$("dtocar").checked=!!def.tocar;
-$("dtema").onchange=()=>definir("tema",$("dtema").value);
+$("dinicio").value=def.inicio||"";$("dletras").checked=!!def.letras;$("dtocar").checked=!!def.tocar;
+const pintarTema=()=>{for(const b of $("temas").children)b.setAttribute("aria-pressed",b.dataset.t===(def.tema||""))};pintarTema();
+$("temas").onclick=e=>{const b=e.target.closest("button");if(b){definir("tema",b.dataset.t);pintarTema()}};
 $("dinicio").onchange=()=>definir("inicio",$("dinicio").value);
 $("dletras").onchange=()=>definir("letras",$("dletras").checked);
 $("dtocar").onchange=()=>definir("tocar",$("dtocar").checked);

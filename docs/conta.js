@@ -45,4 +45,10 @@ export async function ligar({dados,cair}){
 function desligar(){largar?.();largar=null}
 export const ligado=()=>!!largar;
 export const escrever=l=>F.D.setDoc(folha(),{id:"onair",file:"onair",favoritas:JSON.stringify(l),t:F.D.serverTimestamp()});
+/* É preciso a atual: o Firebase só deixa mudar a quem acabou de provar quem é */
+export async function mudarSenha(atual,nova){
+  await carregar();const u=F.auth.currentUser;if(!u)throw new Error("rede");
+  await F.U.reauthenticateWithCredential(u,F.U.EmailAuthProvider.credential(u.email,atual));
+  await F.U.updatePassword(u,nova);
+}
 export async function sair(){await carregar();desligar();await F.U.signOut(F.auth)}

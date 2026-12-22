@@ -163,6 +163,11 @@ dialog{max-height:94dvh}
 [data-letras=grandes] h2{font-size:26px;line-height:32px}[data-letras=grandes] nav button{font-size:13px}
 [data-letras=grandes] #leitor strong{font-size:19px}[data-letras=grandes] #leitor small,[data-letras=grandes] .op small{font-size:16px}
 
+.op[hidden],.formulario input[hidden]{display:none}.perigo{color:#c4211a}[data-tema=escuro] .perigo{color:#ff6b61}
+#definicoes .nota{margin:0;padding:0 16px;font-size:14px}
+.seg{display:flex;flex:1;min-width:0;background:var(--linha);border-radius:12px;padding:2px}.seg button{flex:1;min-width:0;min-height:44px;border-radius:10px;font-size:15px}
+.seg [aria-pressed=true]{background:#fff;font-weight:600;box-shadow:0 1px 4px #0003}[data-tema=escuro] .seg [aria-pressed=true]{background:#6b6b70}
+
 /* leitor em ecrã inteiro */
 #grande{height:100dvh;max-height:none;padding:calc(var(--t) + 6px) 0 calc(var(--b) + 14px);border-radius:0;text-align:center}
 #grande[open]{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:10px}
@@ -186,8 +191,8 @@ dialog{max-height:94dvh}
 #acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:0 16px}#cfav{display:flex}
 #dormir,#cfav .fav{width:auto;height:auto;min-height:46px;padding:0 16px;border-radius:23px;background:var(--campo);display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500}
 .fav .tirar,.fav[aria-pressed=true] .por{display:none}.fav[aria-pressed=true] .tirar{display:inline}
-#fconta{display:grid;gap:10px}#fconta input{height:52px;border:0;border-radius:14px;background:var(--campo);padding:0 16px;width:100%;font-size:17px}
-#fconta .cheio{width:100%}#cerro{min-height:22px;margin:0;color:var(--letra);font-size:15px;text-align:center}.simples{min-height:44px;color:var(--cor);width:100%}
+.formulario{display:grid;gap:10px}.formulario input{height:52px;border:0;border-radius:14px;background:var(--campo);padding:0 16px;width:100%;font-size:17px}
+.formulario .cheio{width:100%}.erro{min-height:22px;margin:0;color:var(--letra);font-size:15px;text-align:center}.simples{min-height:44px;color:var(--cor);width:100%}
 #dconta p{text-align:center}#quem{display:block;text-align:center;font-size:20px;padding-bottom:6px;overflow-wrap:anywhere}
 #dormir svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
 @media(min-width:700px){#grande{height:min(760px,94dvh);border-radius:38px}}
@@ -233,32 +238,50 @@ dialog{max-height:94dvh}
   <button type="button" class="fechar" data-fechar>Cancelar</button></dialog>
 
 <dialog id="definicoes" aria-labelledby="dtitulo"><h2 id="dtitulo">Definições</h2>
-  <div class="grupo"><button id="conta" class="op" type="button"><span id="inicial" aria-hidden="true"></span><span><span id="contanome"></span><small id="contasub"></small></span></button></div>
+  <h3>A tua conta</h3>
+  <div class="grupo"><button id="conta" class="op" type="button"><span><span>Entrar ou criar conta</span><small>As mesmas favoritas em todos os aparelhos. Serve a do Rumo.</small></span></button>
+    <div id="quemsou" class="op" hidden><span id="inicial" aria-hidden="true"></span><span><span id="contanome"></span><small id="contasub"></small></span></div>
+    <button id="mudarsenha" class="op" type="button" hidden><span>Mudar palavra-passe</span></button>
+    <button id="terminar" class="op perigo" type="button" hidden><span>Terminar sessão</span></button></div>
+  <h3>A app</h3>
+  <div class="grupo">
+    <button id="dinstalar" class="op" type="button"><span>Instalar no telemóvel</span></button>
+    <button id="datualizar" class="op" type="button"><span>Atualizar<small id="versao" role="status"></small></span></button></div>
   <h3>Aspeto</h3>
   <div class="grupo">
-    <label class="op"><span>Tema</span><select id="dtema"><option value="">Automático</option><option value="claro">Claro</option><option value="escuro">Escuro</option></select></label>
+    <div class="op"><div id="temas" class="seg" role="group" aria-label="Claro ou escuro"><button type="button" data-t="">Automático</button><button type="button" data-t="claro">Claro</button><button type="button" data-t="escuro">Escuro</button></div></div>
     <div class="op"><span>Cor</span><div id="cores" role="group" aria-label="Cor"></div></div>
     <label class="op"><span>Letras grandes</span><input id="dletras" type="checkbox" role="switch"></label></div>
+  <p class="nota">Automático: claro ou escuro, como estiver o telemóvel.</p>
   <h3>Rádio</h3>
   <div class="grupo">
     <label class="op"><span>Tocar ao abrir<small>Começa pela última que ouviste, se o telemóvel deixar.</small></span><input id="dtocar" type="checkbox" role="switch"></label>
     <label class="op"><span>Abrir em</span><select id="dinicio"><option value="">Onde estava</option><option value="favoritas">Favoritas</option><option value="portugal">Portugal</option><option value="mundo">Mundo</option></select></label>
     <button id="ddormir" class="op" type="button"><span>Desligar sozinho</span><span id="ddormirt" class="valor"></span></button>
     <button id="dlimpar" class="op" type="button"><span>Apagar as ouvidas há pouco</span></button></div>
-  <h3>App</h3>
-  <div class="grupo">
-    <button id="dinstalar" class="op" type="button"><span>Instalar no telemóvel</span></button>
-    <button id="datualizar" class="op" type="button"><span>Atualizar<small id="versao" role="status"></small></span></button></div>
   <p id="creditos">Rádios do mundo: <a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a>. Portuguesas: <a href="https://github.com/LITUATUI/M3UPT" target="_blank" rel="noopener">M3UPT</a>.</p>
   <button type="button" class="fechar" data-fechar>Fechar</button></dialog>
 
+<dialog id="dsenha" aria-labelledby="stitulo"><h2 id="stitulo">Mudar palavra-passe</h2>
+  <p>É a mesma do Rumo: muda nas duas apps. Nos outros aparelhos vais ter de entrar outra vez.</p>
+  <form id="fsenha" class="formulario"><input id="squem" autocomplete="username" hidden>
+    <input id="satual" type="password" aria-label="Palavra-passe de agora" placeholder="Palavra-passe de agora" autocomplete="current-password" required>
+    <input id="snova" type="password" aria-label="Palavra-passe nova" placeholder="Palavra-passe nova" autocomplete="new-password" minlength="6" required>
+    <input id="soutra" type="password" aria-label="Repete a nova" placeholder="Repete a nova" autocomplete="new-password" minlength="6" required>
+    <p id="serro" class="erro" role="status"></p><button id="sok" class="cheio">Mudar</button></form>
+  <button type="button" class="fechar" data-fechar>Cancelar</button></dialog>
+
+<dialog id="dsair" aria-labelledby="satitulo"><h2 id="satitulo">Terminar sessão?</h2>
+  <p>As favoritas ficam neste aparelho e na tua conta. Para voltares a entrar, precisas da palavra-passe.</p>
+  <button id="sair" class="fechar perigo" type="button">Terminar sessão</button>
+  <button type="button" class="fechar" data-fechar>Cancelar</button></dialog>
+
 <dialog id="dconta" aria-labelledby="ctitulo">
   <div id="fora"><h2 id="ctitulo">Entrar</h2><p>Com conta tens as mesmas favoritas em todos os aparelhos. Se já tens conta do Rumo, usa a mesma.</p>
-    <form id="fconta"><input id="cnomeconta" aria-label="Nome ou e-mail" placeholder="Nome ou e-mail" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+    <form id="fconta" class="formulario"><input id="cnomeconta" aria-label="Nome ou e-mail" placeholder="Nome ou e-mail" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required>
       <input id="csenha" type="password" aria-label="Palavra-passe" placeholder="Palavra-passe" autocomplete="current-password" minlength="6" required>
-      <p id="cerro" role="status"></p><button id="cok" class="cheio">Entrar</button>
+      <p id="cerro" class="erro" role="status"></p><button id="cok" class="cheio">Entrar</button>
       <button id="ctroca" class="simples" type="button">Criar uma conta nova</button><button id="esqueci" class="simples" type="button">Esqueci-me da palavra-passe</button></form></div>
-  <div id="dentro" hidden><h2>A tua conta</h2><strong id="quem"></strong><p id="sinc"></p><button id="sair" class="fechar" type="button">Sair da conta</button></div>
   <button type="button" class="fechar" data-fechar>Fechar</button></dialog>
 
 <dialog id="comoinstalar" aria-labelledby="ititulo"><h2 id="ititulo">Instalar a OnAir</h2>
