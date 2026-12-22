@@ -7,7 +7,7 @@ Favoritas, pesquisa, país e género, mostrador, e desligar sozinho.
 - **Instalar:** botão **Instalar** na app. No iPhone descarrega `OnAir.mobileconfig`; no Android, `OnAir.apk`.
 - **Conta** (opcional): guarda as favoritas e leva-as para todos os aparelhos. É a mesma do Rumo e usa o mesmo projeto Firebase, com um espaço só de cada conta;
   a ligação está em [`docs/firebase-config.js`](docs/firebase-config.js). Sem conta, fica tudo só no aparelho.
-- **Definições** (botão em cima à direita): conta, tema, fundo, letras grandes, tocar ao abrir, poupar dados, separador inicial, desligar sozinho e atualizar. Ficam só no aparelho.
+- **Definições** (botão em cima à direita): conta, tema, cor, fundo, letras grandes, tocar ao abrir, poupar dados, separador inicial, desligar sozinho e atualizar. Ficam só no aparelho.
 - **Rádios:** as portuguesas estão em [`docs/portugal.js`](docs/portugal.js) (endereços da lista [M3UPT](https://github.com/LITUATUI/M3UPT)). As do mundo vêm do
   [Radio Browser](https://www.radio-browser.info), grátis e sem chave, que recebe o que pesquisas e, para as rádios dele, a que ouves.
 - **Falhas:** se um endereço falhar, tenta os outros da mesma rádio e depois procura no Radio Browser; se a emissão cair, volta a ligar.
