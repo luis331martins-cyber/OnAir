@@ -1,7 +1,7 @@
 import {PORTUGAL} from "./portugal.js";
 import * as leitor from "./leitor.js";
 import * as conta from "./conta.js";
-const VERSAO="onair-v12";
+const VERSAO="onair-v13";
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem("onair:"+k))??d}catch(e){return d}};
@@ -38,7 +38,7 @@ async function pedir(caminho,q={},sinal){
   throw erro;
 }
 const POR=60;
-const daRede=d=>({id:d.stationuuid,n:d.name.trim().slice(0,80),u:[d.url_resolved||d.url],pais:d.countrycode,
+const daRede=d=>({id:d.stationuuid,n:d.name.trim().slice(0,80),u:[d.url_resolved||d.url],b:+d.bitrate||0,pais:d.countrycode,
   s:[nomePais(d.countrycode),(d.tags||"").split(",").filter(Boolean).slice(0,2).join(", ")].filter(Boolean).join(" · "),
   l:/^https:/.test(d.favicon)?d.favicon:""});
 async function procurar(q,sinal,salto=0){
@@ -49,14 +49,27 @@ async function procurar(q,sinal,salto=0){
 let regioes;try{regioes=new Intl.DisplayNames(["pt-PT"],{type:"region"})}catch(e){}
 function nomePais(c){try{return c&&regioes?.of(c)||c||""}catch(e){return c||""}}
 
-leitor.ligar({
-  mudou(){pintarAgora()},
-  async outros(r){
-    const m=miolo(r.n);if(!m)return [];
-    const d=await pedir("stations/search",{name:m.split(" ")[0],...r.pais?{countrycode:r.pais}:{},hidebroken:true,...leitor.nativo?{}:{is_https:true},order:"clickcount",reverse:true,limit:100});
-    return d.filter(x=>miolo(x.name)===m).slice(0,4).map(x=>x.url_resolved||x.url);
-  }
-});
+/* As outras emissões da mesma rádio. As da lista portuguesa só se procuram em Portugal: também há uma RFM em França */
+async function irmas(r){
+  const m=miolo(r.n), pais=r.pais||(r.id.startsWith("pt:")?"PT":"");if(!m)return [];
+  const d=await pedir("stations/search",{name:m.split(" ")[0],...pais?{countrycode:pais}:{},hidebroken:true,...leitor.nativo?{}:{is_https:true},order:"clickcount",reverse:true,limit:100});
+  return d.filter(x=>miolo(x.name)===m).map(x=>({u:x.url_resolved||x.url,b:+x.bitrate||0}));
+}
+/* poupar dados: a emissão mais leve de cada rádio, guardada uma semana para não perguntar sempre */
+const SEMANA=6048e5;
+const guardarLeve=(r,g)=>{const l=ler("leves",{});for(const k in l)if(Date.now()-l[k].t>SEMANA)delete l[k];l[r.id]={...g,t:Date.now()};gravar("leves",l)};
+const leves={
+  guardada(r){const g=ler("leves",{})[r.id];return !g||Date.now()-g.t>SEMANA?undefined:g.u?g:null},
+  async procurar(r){
+    const l=await irmas(r), igual=u=>u.replace(/^https?:/,"").replace(/\/$/,"");
+    const dela=l.find(x=>x.b&&r.u.some(u=>igual(u)===igual(x.u)))?.b||r.b||128;
+    /* abaixo de 24 kbps já se ouve mal; e só vale a pena trocar se poupar pelo menos um quinto */
+    const g=l.filter(x=>/^https?:/.test(x.u)&&x.b>=24&&x.b<=dela*.8).sort((a,b)=>a.b-b.b)[0]||null;
+    guardarLeve(r,g||{});return g;
+  },
+  estragada(r){guardarLeve(r,{})}
+};
+leitor.ligar({mudou(){pintarAgora()},leves,outros:async r=>(await irmas(r)).slice(0,4).map(x=>x.u)});
 
 /* ---------- tocar ---------- */
 function ouvir(r,lista){
@@ -80,7 +93,7 @@ function pintarAgora(){
   document.documentElement.dataset.estado=e;
   $("leitor").hidden=!agora;if(!agora)return;
   for(const x of ["l","c"]){
-    $(x+"nome").textContent=agora.n;$(x+"estado").textContent=DIZER[e];
+    $(x+"nome").textContent=agora.n;$(x+"estado").textContent=DIZER[e]+(e==="tocar"&&leitor.leveAgora?` · a poupar (${leitor.leveAgora} kbps)`:"");
     if($(x+"logo").dataset.id!==agora.id){$(x+"logo").dataset.id=agora.id;$(x+"logo").replaceChildren(logo(agora))}
   }
   if($("cfav").firstChild?.dataset.fav!==agora.id)$("cfav").replaceChildren(coracao(agora,true));
@@ -366,13 +379,19 @@ $("instalar").onclick=$("dinstalar").onclick=async()=>{
 /* ---------- definições: ficam neste aparelho ---------- */
 const nr=v=>v.replace("onair-v","");
 const definir=(k,v)=>{def[k]=v;gravar("definicoes",def);aspeto()};
-$("dinicio").value=def.inicio||"";$("dletras").checked=!!def.letras;$("dtocar").checked=!!def.tocar;
+$("dinicio").value=def.inicio||"";$("dletras").checked=!!def.letras;$("dtocar").checked=!!def.tocar;$("dpoupar").checked=!!def.poupar;leitor.poupar(!!def.poupar,false);
 const pintarFundo=()=>{for(const b of $("fundos").children)b.setAttribute("aria-pressed",b.dataset.f===(def.fundo||"ondas"))};pintarFundo();
 $("fundos").onclick=e=>{const b=e.target.closest("button");if(b){definir("fundo",b.dataset.f);pintarFundo()}};
 const pintarTema=()=>{for(const b of $("temas").children)b.setAttribute("aria-pressed",b.dataset.t===(def.tema||""))};pintarTema();
 $("temas").onclick=e=>{const b=e.target.closest("button");if(b){definir("tema",b.dataset.t);pintarTema()}};
 $("dinicio").onchange=()=>definir("inicio",$("dinicio").value);
 $("dletras").onchange=()=>definir("letras",$("dletras").checked);
+$("dpoupar").onchange=async()=>{
+  const sim=$("dpoupar").checked, r=agora;definir("poupar",sim);
+  if(!sim||leitor.estado!=="tocar"){leitor.poupar(sim);return aviso(sim?"A poupar dados.":"Qualidade normal.")}
+  await leitor.poupar(true);
+  if(def.poupar&&agora===r){const g=leves.guardada(r);aviso(g?`${r.n}: a usar a emissão mais leve.`:g===null?`Não encontrei uma emissão mais leve da ${r.n}.`:"Não consegui procurar agora. Tento outra vez quando voltares a ligar a rádio.")};
+};
 $("dtocar").onchange=()=>definir("tocar",$("dtocar").checked);
 $("cores").append(...[["vermelho","#e0301f"],["azul","#1f7bea"],["verde","#259a56"],["roxo","#8d52d6"],["laranja","#dd6a10"]].map(([n,c])=>{
   const b=el("button"), i=el("i");b.type="button";b.setAttribute("aria-label",n[0].toUpperCase()+n.slice(1));b.setAttribute("aria-pressed",n===(def.cor||"vermelho"));
