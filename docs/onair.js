@@ -1,7 +1,7 @@
 import {PORTUGAL} from "./portugal.js";
 import * as leitor from "./leitor.js";
 import * as conta from "./conta.js";
-const VERSAO="onair-v5";
+const VERSAO="onair-v6";
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem("onair:"+k))??d}catch(e){return d}};
@@ -363,18 +363,43 @@ $("cores").append(...[["vermelho","#e0301f"],["azul","#1f7bea"],["verde","#259a5
   i.style.background=c;b.style.color=c;b.append(i);
   b.onclick=()=>{definir("cor",n);for(const x of $("cores").children)x.setAttribute("aria-pressed",x===b)};return b}));
 $("dlimpar").onclick=()=>{ouvidas=[];gravar("ouvidas",[]);if(separador!=="mundo"&&separador!=="portugal")mostrar();aviso("Lista apagada. As favoritas ficaram.")};
-$("definir").onclick=()=>{pintarConta();$("versao").textContent="Versão "+nr(VERSAO);$("definicoes").showModal();$("definicoes").scrollTop=0};
-let haNova=false;
+$("definir").onclick=()=>{pintarConta();if(!$("datualizar").disabled)$("versao").textContent="Versão "+nr(VERSAO);$("definicoes").showModal();$("definicoes").scrollTop=0};
+
+/* ---------- atualizar, como no Rumo ---------- */
+async function publicada(){
+  const r=await fetch("sw.js?"+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);
+  const v=/VERSION="(onair-v\d+)"/.exec(await r.text())?.[1];if(!v)throw new Error("versao");return v;
+}
+/* Instala os ficheiros novos todos e só depois recarrega, para não misturar versões. Se estava a tocar, retoma. */
+async function atualizar(){
+  const r=await navigator.serviceWorker?.getRegistration();
+  if(r){
+    await r.update();const n=r.installing||r.waiting;
+    if(n&&n.state!=="activated")await new Promise((ok,mal)=>{const t=setTimeout(()=>mal(new Error("tempo")),45000);const ve=()=>{if(n.state==="activated"){clearTimeout(t);ok()}else if(n.state==="redundant"){clearTimeout(t);mal(new Error("falhou"))}};n.addEventListener("statechange",ve);ve()});
+  }
+  if(["tocar","ligar","semrede"].includes(leitor.estado)){try{sessionStorage.setItem("onair:retomar","1")}catch(e){}leitor.parar()}
+  location.reload();
+}
+async function porAtualizar(b,dizer){
+  b.disabled=true;dizer("A atualizar…");
+  try{await atualizar()}catch(e){dizer("Não consegui atualizar. Vê se tens rede e tenta outra vez.");b.disabled=false}
+}
 $("datualizar").onclick=async()=>{
-  if(haNova)return location.reload();
-  $("versao").textContent="A procurar…";
+  const b=$("datualizar"), dizer=t=>{$("versao").textContent=t};b.disabled=true;dizer("A procurar…");
   try{
-    const v=/onair-v\d+/.exec(await (await fetch("sw.js?v="+Date.now(),{cache:"no-store"})).text())[0];
-    haNova=v!==VERSAO;
-    $("versao").textContent=haNova?`Há a versão ${nr(v)}. Toca outra vez para atualizar; a rádio para um momento.`:`Versão ${nr(VERSAO)}. Já tens a mais recente.`;
-  }catch(e){$("versao").textContent="Não consegui ver. Tenta quando houver internet."}
+    if(await publicada()===VERSAO){dizer(`Versão ${nr(VERSAO)}. Já tens a mais recente.`);b.disabled=false;return}
+  }catch(e){dizer("Não consegui ver se há versão nova. Vê se tens rede.");b.disabled=false;return}
+  porAtualizar(b,dizer);
 };
+$("novidade").onclick=()=>porAtualizar($("novidade"),t=>{$("novidade").textContent=t});
+let vistoEm=0;
+async function haNova(){
+  if(document.hidden||Date.now()-vistoEm<6e5)return;
+  vistoEm=Date.now();try{$("novidade").hidden=await publicada()===VERSAO}catch(e){vistoEm=0}
+}
+setTimeout(haNova,3000);document.addEventListener("visibilitychange",haNova);setInterval(haNova,36e5);
+let retomar=false;try{retomar=!!sessionStorage.getItem("onair:retomar");sessionStorage.removeItem("onair:retomar")}catch(e){}
 
 mostrar();pintarMostrador();
-if(def.tocar&&agora)leitor.tocar(agora);
+if((def.tocar||retomar)&&agora)leitor.tocar(agora);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});

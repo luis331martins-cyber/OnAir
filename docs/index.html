@@ -140,6 +140,8 @@ dialog a.cheio{display:flex;align-items:center;justify-content:center;text-decor
 .fechar{margin-top:12px;min-height:52px;border-radius:26px;background:var(--campo);width:100%;font-weight:600}
 @media(min-width:700px){dialog{margin:auto;border-radius:34px;padding-bottom:22px}}
 
+#novidade{width:100%;max-width:560px;min-height:50px;margin:4px 0 10px;border-radius:18px;background:var(--cor);color:var(--naCor);font-weight:600}
+
 /* definições */
 dialog{max-height:94dvh}
 .grupo{border-radius:22px;background:var(--campo);margin:0 0 8px;overflow:hidden}
@@ -197,6 +199,7 @@ dialog{max-height:94dvh}
 </head>
 <body>
 <header id="barra" class="vidro"><div class="meio"><span id="titulinho" aria-hidden="true"></span><span id="cantos"><button id="instalar" type="button" hidden>Instalar</button><button id="definir" type="button" aria-label="Definições"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></span></div></header>
+<div class="meio"><button id="novidade" type="button" hidden>Há uma versão nova. Atualizar</button></div>
 <h1 id="titulo" class="meio"></h1>
 <div id="pbusca" class="meio" hidden><form id="busca" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" placeholder="Rádios de todo o mundo" aria-label="Procurar uma rádio" autocomplete="off" enterkeyhint="search"><button id="limpar" type="button" aria-label="Limpar" hidden><i aria-hidden="true">×</i></button></form></div>
 <div id="filtros" class="meio" hidden><select id="pais" aria-label="País"></select><div id="generos" role="group" aria-label="Género"></div></div>
@@ -245,7 +248,7 @@ dialog{max-height:94dvh}
   <h3>App</h3>
   <div class="grupo">
     <button id="dinstalar" class="op" type="button"><span>Instalar no telemóvel</span></button>
-    <button id="datualizar" class="op" type="button"><span>Procurar atualização<small id="versao"></small></span></button></div>
+    <button id="datualizar" class="op" type="button"><span>Atualizar<small id="versao" role="status"></small></span></button></div>
   <p id="creditos">Rádios do mundo: <a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a>. Portuguesas: <a href="https://github.com/LITUATUI/M3UPT" target="_blank" rel="noopener">M3UPT</a>.</p>
   <button type="button" class="fechar" data-fechar>Fechar</button></dialog>
 
