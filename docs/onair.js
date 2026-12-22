@@ -1,7 +1,7 @@
 import {PORTUGAL} from "./portugal.js";
 import * as leitor from "./leitor.js";
 import * as conta from "./conta.js";
-const VERSAO="onair-v14";
+const VERSAO="onair-v15";
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem("onair:"+k))??d}catch(e){return d}};
@@ -393,10 +393,7 @@ $("dpoupar").onchange=async()=>{
   if(def.poupar&&agora===r){const g=leves.guardada(r);aviso(g?`${r.n}: a usar a emissão mais leve.`:g===null?`Não encontrei uma emissão mais leve da ${r.n}.`:"Não consegui procurar agora. Tento outra vez quando voltares a ligar a rádio.")};
 };
 $("dtocar").onchange=()=>definir("tocar",$("dtocar").checked);
-$("cores").append(...[["vermelho","#e0301f"],["azul","#1f7bea"],["verde","#259a56"],["roxo","#8d52d6"],["laranja","#dd6a10"]].map(([n,c])=>{
-  const b=el("button"), i=el("i");b.type="button";b.setAttribute("aria-label",n[0].toUpperCase()+n.slice(1));b.setAttribute("aria-pressed",n===(def.cor||"vermelho"));
-  i.style.background=c;b.style.color=c;b.append(i);
-  b.onclick=()=>{definir("cor",n);for(const x of $("cores").children)x.setAttribute("aria-pressed",x===b)};return b}));
+delete def.cor; // houve uma escolha de cor até à versão 14
 $("dlimpar").onclick=()=>{ouvidas=[];gravar("ouvidas",[]);if(separador!=="mundo"&&separador!=="portugal")mostrar();aviso("Lista apagada. As favoritas ficaram.")};
 $("definir").onclick=()=>{pintarConta();if(!$("datualizar").disabled)$("versao").textContent="Versão "+nr(VERSAO);$("definicoes").showModal();$("definicoes").scrollTop=0};
 

@@ -18,7 +18,7 @@
 function aspeto(){
   let d;try{d=JSON.parse(localStorage.getItem("onair:definicoes"))||{}}catch(e){d={}}
   const h=document.documentElement, escuro=d.tema==="escuro"||d.tema!=="claro"&&matchMedia("(prefers-color-scheme:dark)").matches;
-  h.dataset.tema=escuro?"escuro":"claro";h.dataset.cor=d.cor||"vermelho";h.dataset.fundo=d.fundo||"ondas";h.dataset.letras=d.letras?"grandes":"";
+  h.dataset.tema=escuro?"escuro":"claro";h.dataset.fundo=d.fundo||"ondas";h.dataset.letras=d.letras?"grandes":"";
   document.querySelector("meta[name=theme-color]").content=escuro?"#000000":"#ffffff";
 }
 aspeto();matchMedia("(prefers-color-scheme:dark)").addEventListener?.("change",aspeto);
@@ -29,8 +29,6 @@ aspeto();matchMedia("(prefers-color-scheme:dark)").addEventListener?.("change",a
 :root{color-scheme:light;--fundo:#fff;--folha:#fff;--letra:#000;--fraca:#6d6d72;--linha:#3c3c434a;--campo:#7676801f;--cor:#d8261b;--naCor:#fff;--vidro:#f9f9f9e8;--borda:#00000014;--sombra:0 6px 24px #0000001f;
   --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:max(env(safe-area-inset-left,0px),20px);--r:max(env(safe-area-inset-right,0px),20px);--chao:max(var(--b),12px)}
 :root[data-tema=escuro]{color-scheme:dark;--fundo:#000;--folha:#1c1c1e;--letra:#fff;--fraca:#98989f;--linha:#54545899;--campo:#7676803d;--cor:#ff6257;--naCor:#000;--vidro:#2a2a2ceb;--borda:#ffffff1f;--sombra:0 6px 24px #0009}
-:root[data-cor=azul]{--cor:#0a62cf}:root[data-cor=verde]{--cor:#1b7a43}:root[data-cor=roxo]{--cor:#7a3fc0}:root[data-cor=laranja]{--cor:#b34a00}
-[data-tema=escuro][data-cor=azul]{--cor:#5aa9ff}[data-tema=escuro][data-cor=verde]{--cor:#4fd07f}[data-tema=escuro][data-cor=roxo]{--cor:#c49bff}[data-tema=escuro][data-cor=laranja]{--cor:#ff9f45}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--fundo);color:var(--letra);font:17px/1.3 -apple-system,system-ui,Roboto,sans-serif;-webkit-tap-highlight-color:transparent;padding-bottom:calc(var(--chao) + 156px)}
@@ -168,8 +166,6 @@ dialog{max-height:94dvh}
 .op input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:52px;height:32px;margin:0;border-radius:16px;background:var(--linha);transition:background .2s;cursor:pointer}
 .op input[type=checkbox]::after{content:"";position:absolute;left:2px;top:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0004;transition:transform .2s}
 .op input:checked{background:var(--cor)}.op input:checked::after{transform:translateX(20px)}
-#cores{display:flex;gap:4px}#cores button{width:36px;height:44px;display:grid;place-items:center}
-#cores i{width:26px;height:26px;border-radius:50%}#cores [aria-pressed=true] i{box-shadow:0 0 0 2.5px var(--folha),0 0 0 5px currentColor}
 #inicial{flex:none;width:52px;height:52px;border-radius:50%;background:var(--cor);color:var(--naCor);display:grid;place-items:center;font-weight:700;font-size:23px}
 #creditos{font-size:13px;text-align:center;padding:10px 12px 0}#creditos a{color:inherit}
 [data-letras=grandes] body{font-size:20px}
@@ -276,7 +272,6 @@ dialog{max-height:94dvh}
   <h3>Aspeto</h3>
   <div class="grupo">
     <div class="op"><div id="temas" class="seg" role="group" aria-label="Claro ou escuro"><button type="button" data-t="">Automático</button><button type="button" data-t="claro">Claro</button><button type="button" data-t="escuro">Escuro</button></div></div>
-    <div class="op"><span>Cor</span><div id="cores" role="group" aria-label="Cor"></div></div>
     <div class="op"><span class="rot">Fundo</span><div id="fundos" class="seg" role="group" aria-label="Fundo"><button type="button" data-f="ondas">Ondas</button><button type="button" data-f="luz">Luz</button><button type="button" data-f="liso">Liso</button></div></div>
     <label class="op"><span>Letras grandes</span><input id="dletras" type="checkbox" role="switch"></label></div>
   <p class="nota">Automático: claro ou escuro, como estiver o telemóvel.</p>
