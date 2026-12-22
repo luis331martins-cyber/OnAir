@@ -50,8 +50,8 @@ h1,h2,p{margin:0}
 #titulinho{grid-column:2;font-weight:600;opacity:0;transition:opacity .2s}.desceu #titulinho{opacity:1}
 #cantos{grid-column:3;justify-self:end;display:flex;align-items:center;gap:12px}
 #instalar{min-height:32px;padding:0 15px;border-radius:16px;background:var(--campo);color:var(--cor);font-size:15px;font-weight:600;position:relative}#instalar::after,#definir::after{content:"";position:absolute;inset:-6px}
-#definir{position:relative;width:44px;height:44px;border-radius:50%;background:var(--campo);color:var(--cor);display:grid;place-items:center}
-#definir svg{width:32px;height:32px}/* a roda tem sempre as cores do logótipo, seja qual for a cor da app */#definir .cheia{fill:#ff3b2f;fill-rule:evenodd}#definir .cheia~.cheia{fill:var(--letra)}#definir .raios{stroke:#ff3b2f;stroke-width:1.7}#definir .luz{fill:#ff3b2f;stroke:none}
+#definir{position:relative;width:44px;height:44px;border-radius:50%;background:#141212;box-shadow:0 0 0 .5px var(--linha);color:var(--cor);display:grid;place-items:center}
+#definir svg{width:32px;height:32px}/* o botão tem sempre as cores do logótipo, seja qual for o tema ou a cor da app */#definir .cheia{fill:#ff3b2f;fill-rule:evenodd}#definir .cheia~.cheia{fill:#fff}#definir .raios{stroke:#ff3b2f;stroke-width:1.7}#definir .luz{fill:#ff3b2f;stroke:none}
 h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.2px;padding-top:3px;padding-bottom:8px}
 
 #busca{display:flex;align-items:center;gap:6px;border-radius:12px;background:var(--campo);padding-left:10px;color:var(--fraca);margin-bottom:6px}
@@ -153,7 +153,7 @@ body::before,body::after{content:"";position:fixed;z-index:-1;inset:0;height:100
 body::before{background:radial-gradient(130% 62% at 88% 0,var(--cor),transparent);opacity:.24}
 body::after{background:repeating-radial-gradient(circle at 88% 7%,transparent 0 46px,var(--cor) 48px 60px,transparent 62px 92px);opacity:.15;-webkit-mask-image:radial-gradient(135% 78% at 88% 7%,#000,transparent);mask-image:radial-gradient(135% 78% at 88% 7%,#000,transparent)}
 [data-tema=escuro] body::before{opacity:.36}[data-tema=escuro] body::after{opacity:.24}
-html:not([data-fundo=liso]) :is(#instalar,#definir){background:var(--vidro)}
+html:not([data-fundo=liso]) #instalar{background:var(--vidro)}
 [data-fundo=luz] body::after,[data-fundo=liso] body::before,[data-fundo=liso] body::after{display:none}
 .op .curto{border-radius:16px;min-height:34px;padding:0 15px;background:var(--cor);color:var(--naCor);font-weight:600;font-size:15px;position:relative}.op .curto::after{content:"";position:absolute;inset:-6px 0}.op .curto:disabled{opacity:.5}
 
