@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "OnAir",
+  "short_name": "OnAir",
+  "description": "Rádios de Portugal e do mundo, em direto.",
+  "lang": "pt-PT",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    { "src": "icons/onair-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/onair-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/onair-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/onair.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
