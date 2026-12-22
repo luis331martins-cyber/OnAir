@@ -18,7 +18,7 @@
 function aspeto(){
   let d;try{d=JSON.parse(localStorage.getItem("onair:definicoes"))||{}}catch(e){d={}}
   const h=document.documentElement, escuro=d.tema==="escuro"||d.tema!=="claro"&&matchMedia("(prefers-color-scheme:dark)").matches;
-  h.dataset.tema=escuro?"escuro":"claro";h.dataset.cor=d.cor||"vermelho";h.dataset.letras=d.letras?"grandes":"";
+  h.dataset.tema=escuro?"escuro":"claro";h.dataset.cor=d.cor||"vermelho";h.dataset.fundo=d.fundo||"ondas";h.dataset.letras=d.letras?"grandes":"";
   document.querySelector("meta[name=theme-color]").content=escuro?"#000000":"#ffffff";
 }
 aspeto();matchMedia("(prefers-color-scheme:dark)").addEventListener?.("change",aspeto);
@@ -142,6 +142,15 @@ dialog a.cheio{display:flex;align-items:center;justify-content:center;text-decor
 
 #novidade{width:100%;max-width:560px;min-height:50px;margin:4px 0 10px;border-radius:18px;background:var(--cor);color:var(--naCor);font-weight:600}
 
+/* fundo: a luz do logótipo ao canto, com as ondas a sair; só com CSS, na cor da app */
+body::before,body::after{content:"";position:fixed;z-index:-1;inset:0;height:100vh;height:100lvh;pointer-events:none}
+body::before{background:radial-gradient(130% 62% at 88% 0,var(--cor),transparent);opacity:.24}
+body::after{background:repeating-radial-gradient(circle at 88% 7%,transparent 0 46px,var(--cor) 48px 60px,transparent 62px 92px);opacity:.15;-webkit-mask-image:radial-gradient(135% 78% at 88% 7%,#000,transparent);mask-image:radial-gradient(135% 78% at 88% 7%,#000,transparent)}
+[data-tema=escuro] body::before{opacity:.36}[data-tema=escuro] body::after{opacity:.24}
+html:not([data-fundo=liso]) :is(#instalar,#definir){background:var(--vidro)}
+[data-fundo=luz] body::after,[data-fundo=liso] body::before,[data-fundo=liso] body::after{display:none}
+.op .curto{border-radius:16px;min-height:34px;padding:0 15px;background:var(--cor);color:var(--naCor);font-weight:600;font-size:15px;position:relative}.op .curto::after{content:"";position:absolute;inset:-6px 0}.op .curto:disabled{opacity:.5}
+
 /* definições */
 dialog{max-height:94dvh}
 .grupo{border-radius:22px;background:var(--campo);margin:0 0 8px;overflow:hidden}
@@ -165,7 +174,7 @@ dialog{max-height:94dvh}
 
 .op[hidden],.formulario input[hidden]{display:none}.perigo{color:#c4211a}[data-tema=escuro] .perigo{color:#ff6b61}
 #definicoes .nota{margin:0;padding:0 16px;font-size:14px}
-.seg{display:flex;flex:1;min-width:0;background:var(--linha);border-radius:12px;padding:2px}.seg button{flex:1;min-width:0;min-height:44px;border-radius:10px;font-size:15px}
+.op>.rot:first-child{flex:none}.seg{display:flex;flex:1;min-width:0;background:var(--linha);border-radius:12px;padding:2px}.seg button{flex:1;min-width:0;min-height:44px;border-radius:10px;font-size:15px}
 .seg [aria-pressed=true]{background:#fff;font-weight:600;box-shadow:0 1px 4px #0003}[data-tema=escuro] .seg [aria-pressed=true]{background:#6b6b70}
 
 /* leitor em ecrã inteiro */
@@ -246,11 +255,12 @@ dialog{max-height:94dvh}
   <h3>A app</h3>
   <div class="grupo">
     <button id="dinstalar" class="op" type="button"><span>Instalar no telemóvel</span></button>
-    <button id="datualizar" class="op" type="button"><span>Atualizar<small id="versao" role="status"></small></span></button></div>
+    <div class="op"><span>OnAir<small id="versao" role="status"></small></span><button id="datualizar" class="curto" type="button">Atualizar</button></div></div>
   <h3>Aspeto</h3>
   <div class="grupo">
     <div class="op"><div id="temas" class="seg" role="group" aria-label="Claro ou escuro"><button type="button" data-t="">Automático</button><button type="button" data-t="claro">Claro</button><button type="button" data-t="escuro">Escuro</button></div></div>
     <div class="op"><span>Cor</span><div id="cores" role="group" aria-label="Cor"></div></div>
+    <div class="op"><span class="rot">Fundo</span><div id="fundos" class="seg" role="group" aria-label="Fundo"><button type="button" data-f="ondas">Ondas</button><button type="button" data-f="luz">Luz</button><button type="button" data-f="liso">Liso</button></div></div>
     <label class="op"><span>Letras grandes</span><input id="dletras" type="checkbox" role="switch"></label></div>
   <p class="nota">Automático: claro ou escuro, como estiver o telemóvel.</p>
   <h3>Rádio</h3>

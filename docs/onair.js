@@ -1,7 +1,7 @@
 import {PORTUGAL} from "./portugal.js";
 import * as leitor from "./leitor.js";
 import * as conta from "./conta.js";
-const VERSAO="onair-v8";
+const VERSAO="onair-v9";
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem("onair:"+k))??d}catch(e){return d}};
@@ -363,6 +363,8 @@ $("instalar").onclick=$("dinstalar").onclick=async()=>{
 const nr=v=>v.replace("onair-v","");
 const definir=(k,v)=>{def[k]=v;gravar("definicoes",def);aspeto()};
 $("dinicio").value=def.inicio||"";$("dletras").checked=!!def.letras;$("dtocar").checked=!!def.tocar;
+const pintarFundo=()=>{for(const b of $("fundos").children)b.setAttribute("aria-pressed",b.dataset.f===(def.fundo||"ondas"))};pintarFundo();
+$("fundos").onclick=e=>{const b=e.target.closest("button");if(b){definir("fundo",b.dataset.f);pintarFundo()}};
 const pintarTema=()=>{for(const b of $("temas").children)b.setAttribute("aria-pressed",b.dataset.t===(def.tema||""))};pintarTema();
 $("temas").onclick=e=>{const b=e.target.closest("button");if(b){definir("tema",b.dataset.t);pintarTema()}};
 $("dinicio").onchange=()=>definir("inicio",$("dinicio").value);
