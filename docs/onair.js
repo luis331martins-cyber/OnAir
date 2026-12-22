@@ -1,7 +1,7 @@
 import {PORTUGAL} from "./portugal.js";
 import * as leitor from "./leitor.js";
 import * as conta from "./conta.js";
-const VERSAO="onair-v4";
+const VERSAO="onair-v5";
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem("onair:"+k))??d}catch(e){return d}};
@@ -15,7 +15,9 @@ const grupos=PORTUGAL.map(([g,rs])=>[g,rs.filter(r=>leitor.nativo||!r.h)]);
 const casa=grupos.flatMap(g=>g[1]), porId=new Map(casa.map(r=>[r.id,r]));
 const atual=r=>porId.get(r.id)||r; // os endereços das portuguesas são sempre os da app, não os guardados
 let favs=ler("favoritas",[]).map(atual), ouvidas=ler("ouvidas",[]).map(atual);
-let agora=ouvidas[0]||null, fila=[], separador=ler("separador",favs.length?"favoritas":"portugal");
+let agora=ouvidas[0]||null, fila=[];
+const def=ler("definicoes",{});
+let separador=def.inicio||ler("separador",favs.length?"favoritas":"portugal");
 if(agora)leitor.continuar(agora);
 
 /* ---------- Radio Browser: diretório livre com rádios de todo o mundo ---------- */
@@ -282,8 +284,9 @@ const ligarConta=()=>aLigar||=(async()=>{
 })().finally(()=>{aLigar=null});
 function pintarConta(){
   const c=ler("conta",null);
-  $("conta").classList.toggle("dentro",!!c);$("inicial").textContent=c?c.nome[0].toUpperCase():"";
-  $("conta").setAttribute("aria-label",c?"Conta: "+c.nome:"Entrar na conta");
+  $("inicial").hidden=!c;$("inicial").textContent=c?c.nome[0].toUpperCase():"";
+  $("contanome").textContent=c?c.nome:"Entrar na conta";
+  $("contasub").textContent=c?"A tua conta":"As mesmas favoritas em todos os aparelhos. Serve a do Rumo.";
   $("fora").hidden=!!c;$("dentro").hidden=!c;
   if(c){$("quem").textContent=c.nome;$("sinc").textContent=conta.ligado()?"As tuas favoritas estão guardadas na conta.":"Sem ligação à conta. As favoritas seguem quando houver rede."}
 }
@@ -304,7 +307,7 @@ $("fconta").onsubmit=async e=>{
   try{
     await conta.entrar($("cnomeconta").value,$("csenha").value,nova);
     const c=await ligarConta();if(!c)throw new Error("rede");
-    $("csenha").value="";$("dconta").close();aviso(`Olá, ${c.nome}. As tuas favoritas ficam na conta.`);
+    $("csenha").value="";$("dconta").close();$("definicoes").close();aviso(`Olá, ${c.nome}. As tuas favoritas ficam na conta.`);
   }catch(x){$("cerro").textContent=porque(x)}
   $("cok").disabled=false;
 };
@@ -328,10 +331,10 @@ let fim=0;
 function verTempo(){
   if(fim&&Date.now()>=fim){fim=0;leitor.parar();aviso("Desliguei a rádio, como pediste.")}
   $("dormirt").textContent=fim?`Desliga daqui a ${Math.ceil((fim-Date.now())/60000)} min`:"Desligar sozinho";
-  $("semtempo").hidden=!fim;
+  $("ddormirt").textContent=fim?Math.ceil((fim-Date.now())/60000)+" min":"Não";$("semtempo").hidden=!fim;
 }
 setInterval(verTempo,5000);verTempo();
-$("dormir").onclick=()=>$("tempos").showModal();
+$("dormir").onclick=$("ddormir").onclick=()=>$("tempos").showModal();
 for(const b of document.querySelectorAll("[data-min]"))b.onclick=()=>{const m=+b.dataset.min;fim=m?Date.now()+m*60000:0;verTempo();$("tempos").close();aviso(m?`A rádio desliga-se daqui a ${m} minutos.`:"Já não se desliga sozinha.")};
 for(const d of document.querySelectorAll("dialog"))d.onclick=e=>{if(e.target===d||e.target.closest("[data-fechar]"))d.close()};
 
@@ -339,14 +342,39 @@ for(const d of document.querySelectorAll("dialog"))d.onclick=e=>{if(e.target===d
 const UA=navigator.userAgent, SO=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1)?"ios":/Android/.test(UA)?"android":"";
 const instalada=matchMedia("(display-mode:standalone)").matches||navigator.standalone||leitor.nativo;
 let convite=null;
-$("instalar").hidden=!!instalada;
+$("instalar").hidden=$("dinstalar").hidden=!!instalada;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();convite=e});
-addEventListener("appinstalled",()=>{$("instalar").hidden=true;aviso("Instalada. Abre-a pelo ícone OnAir.")});
-$("instalar").onclick=async()=>{
+addEventListener("appinstalled",()=>{$("instalar").hidden=$("dinstalar").hidden=true;aviso("Instalada. Abre-a pelo ícone OnAir.")});
+$("instalar").onclick=$("dinstalar").onclick=async()=>{
   if(!SO&&convite){const c=convite;convite=null;c.prompt();return}
   $("ios").hidden=SO!=="ios";$("android").hidden=SO!=="android";$("pc").hidden=!!SO;$("comoinstalar").showModal();
 };
-$("versao").textContent=VERSAO.replace("onair-v","Versão ");
+
+/* ---------- definições: ficam neste aparelho ---------- */
+const nr=v=>v.replace("onair-v","");
+const definir=(k,v)=>{def[k]=v;gravar("definicoes",def);aspeto()};
+$("dtema").value=def.tema||"";$("dinicio").value=def.inicio||"";$("dletras").checked=!!def.letras;$("dtocar").checked=!!def.tocar;
+$("dtema").onchange=()=>definir("tema",$("dtema").value);
+$("dinicio").onchange=()=>definir("inicio",$("dinicio").value);
+$("dletras").onchange=()=>definir("letras",$("dletras").checked);
+$("dtocar").onchange=()=>definir("tocar",$("dtocar").checked);
+$("cores").append(...[["vermelho","#e0301f"],["azul","#1f7bea"],["verde","#259a56"],["roxo","#8d52d6"],["laranja","#dd6a10"]].map(([n,c])=>{
+  const b=el("button"), i=el("i");b.type="button";b.setAttribute("aria-label",n[0].toUpperCase()+n.slice(1));b.setAttribute("aria-pressed",n===(def.cor||"vermelho"));
+  i.style.background=c;b.style.color=c;b.append(i);
+  b.onclick=()=>{definir("cor",n);for(const x of $("cores").children)x.setAttribute("aria-pressed",x===b)};return b}));
+$("dlimpar").onclick=()=>{ouvidas=[];gravar("ouvidas",[]);if(separador!=="mundo"&&separador!=="portugal")mostrar();aviso("Lista apagada. As favoritas ficaram.")};
+$("definir").onclick=()=>{pintarConta();$("versao").textContent="Versão "+nr(VERSAO);$("definicoes").showModal();$("definicoes").scrollTop=0};
+let haNova=false;
+$("datualizar").onclick=async()=>{
+  if(haNova)return location.reload();
+  $("versao").textContent="A procurar…";
+  try{
+    const v=/onair-v\d+/.exec(await (await fetch("sw.js?v="+Date.now(),{cache:"no-store"})).text())[0];
+    haNova=v!==VERSAO;
+    $("versao").textContent=haNova?`Há a versão ${nr(v)}. Toca outra vez para atualizar; a rádio para um momento.`:`Versão ${nr(VERSAO)}. Já tens a mais recente.`;
+  }catch(e){$("versao").textContent="Não consegui ver. Tenta quando houver internet."}
+};
 
 mostrar();pintarMostrador();
+if(def.tocar&&agora)leitor.tocar(agora);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
