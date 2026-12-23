@@ -1,5 +1,5 @@
 /* Conta da OnAir, para ter as favoritas em todos os aparelhos. É opcional.
-   É a mesma do Rumo: cada conta tem um espaço só dela, households/RUMO…, com um código que só ela conhece; aqui só se mexe em files/onair. */
+   É a mesma do Norteo: cada conta tem um espaço só dela, households/RUMO…, com um código que só ela conhece; aqui só se mexe em files/onair. */
 const SDK="https://www.gstatic.com/firebasejs/12.19.0/firebase-", SUFIXO="@rumo-gps.invalid";
 let F=null, codigo="", largar=null, aCarregar=null;
 const letras=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[x%32]).join("");
@@ -11,7 +11,7 @@ const carregar=()=>aCarregar||=(async()=>{
   auth.languageCode="pt";await auth.authStateReady();F={U,D,auth,db};
 })().catch(e=>{aCarregar=null;throw e});
 
-/* Aceita um e-mail ou só um nome, como no Rumo */
+/* Aceita um e-mail ou só um nome, como no Norteo */
 const comoEmail=q=>{q=q.trim();return q.includes("@")?q:q.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g,".")+SUFIXO};
 export async function entrar(quem,senha,nova){
   await carregar();

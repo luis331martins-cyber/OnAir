@@ -1,7 +1,7 @@
 import {PORTUGAL} from "./portugal.js";
 import * as leitor from "./leitor.js";
 import * as conta from "./conta.js";
-const VERSAO="onair-v20";
+const VERSAO="onair-v21";
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem("onair:"+k))??d}catch(e){return d}};
@@ -336,7 +336,7 @@ $("fsenha").onsubmit=async e=>{
   e.preventDefault();if($("sok").disabled)return;
   if($("snova").value!==$("soutra").value){$("serro").textContent="As duas palavras-passe novas não são iguais.";return}
   $("sok").disabled=true;$("serro").textContent="Um momento…";
-  try{await conta.mudarSenha($("satual").value,$("snova").value);$("fsenha").reset();$("dsenha").close();aviso("Palavra-passe mudada. Serve também no Rumo.")}
+  try{await conta.mudarSenha($("satual").value,$("snova").value);$("fsenha").reset();$("dsenha").close();aviso("Palavra-passe mudada. Serve também no Norteo.")}
   catch(x){$("serro").textContent=/invalid|wrong/.test(x.code||"")?"A palavra-passe de agora não está certa.":porque(x)}
   $("sok").disabled=false;
 };
@@ -364,7 +364,7 @@ $("dormir").onclick=$("ddormir").onclick=()=>$("tempos").showModal();
 for(const b of document.querySelectorAll("[data-min]"))b.onclick=()=>{const m=+b.dataset.min;fim=m?Date.now()+m*60000:0;verTempo();$("tempos").close();aviso(m?`A rádio desliga-se daqui a ${m} minutos.`:"Já não se desliga sozinha.")};
 for(const d of document.querySelectorAll("dialog"))d.onclick=e=>{if(e.target===d||e.target.closest("[data-fechar]"))d.close()};
 
-/* ---------- instalar, como no Rumo ---------- */
+/* ---------- instalar, como no Norteo ---------- */
 const UA=navigator.userAgent, SO=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1)?"ios":/Android/.test(UA)?"android":"";
 const instalada=matchMedia("(display-mode:standalone)").matches||navigator.standalone||leitor.nativo;
 let convite=null;
@@ -395,7 +395,7 @@ $("dtocar").onchange=()=>definir("tocar",$("dtocar").checked);
 $("dlimpar").onclick=()=>{ouvidas=[];gravar("ouvidas",[]);if(separador!=="mundo"&&separador!=="portugal")mostrar();aviso("Lista apagada. As favoritas ficaram.")};
 $("definir").onclick=()=>{pintarConta();if(!$("datualizar").disabled)$("versao").textContent="Versão "+nr(VERSAO);$("definicoes").showModal();$("definicoes").scrollTop=0};
 
-/* ---------- atualizar, como no Rumo ---------- */
+/* ---------- atualizar, como no Norteo ---------- */
 async function publicada(){
   const r=await fetch("sw.js?"+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(r.status);
   const v=/VERSION="(onair-v\d+)"/.exec(await r.text())?.[1];if(!v)throw new Error("versao");return v;

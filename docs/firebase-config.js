@@ -1,5 +1,5 @@
 /* Onde ficam as contas. Não é secreto: quem protege os dados são as regras do Firestore.
-   É o projeto Firebase que o Rumo já usa; para passar a um só da OnAir, basta trocar estes valores e publicar lá as mesmas regras. */
+   É o projeto Firebase que o Norteo já usa; para passar a um só da OnAir, basta trocar estes valores e publicar lá as mesmas regras. */
 export default {
   apiKey: "AIzaSyDWHdg-oDKxajewRlQa1IYJrvVOhrxJeqs",
   authDomain: "casa-martins-a983d.firebaseapp.com",
