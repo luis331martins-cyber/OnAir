@@ -1,7 +1,7 @@
 import {PORTUGAL} from "./portugal.js";
 import * as leitor from "./leitor.js";
 import * as conta from "./conta.js";
-const VERSAO="onair-v21";
+const VERSAO="onair-v22";
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem("onair:"+k))??d}catch(e){return d}};
@@ -435,4 +435,5 @@ let retomar=false;try{retomar=!!sessionStorage.getItem("onair:retomar");sessionS
 
 mostrar();pintarMostrador();
 if((def.tocar||retomar)&&agora)leitor.tocar(agora);
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{}); // guarda já a cópia mais nova
+if(window.AndroidRadio&&AndroidRadio.pronta)AndroidRadio.pronta(); // a app Android tira o símbolo de abertura
