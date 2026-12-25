@@ -1,7 +1,7 @@
 import {PORTUGAL} from "./portugal.js";
 import * as leitor from "./leitor.js";
 import * as conta from "./conta.js";
-const VERSAO="onair-v22";
+const VERSAO="onair-v23";
 const $=i=>document.getElementById(i);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem("onair:"+k))??d}catch(e){return d}};
@@ -92,12 +92,12 @@ function pintarAgora(){
   const e=leitor.estado, soa=e==="tocar"||e==="ligar"||e==="semrede";
   document.documentElement.dataset.estado=e;
   $("leitor").hidden=!agora;if(!agora)return;
-  for(const x of ["l","c"]){
+  for(const x of ["l","c","k"]){
     $(x+"nome").textContent=agora.n;$(x+"estado").textContent=DIZER[e]+(e==="tocar"&&leitor.leveAgora?` · a poupar (${leitor.leveAgora} kbps)`:"");
     if($(x+"logo").dataset.id!==agora.id){$(x+"logo").dataset.id=agora.id;$(x+"logo").replaceChildren(logo(agora))}
   }
   if($("cfav").firstChild?.dataset.fav!==agora.id)$("cfav").replaceChildren(coracao(agora,true));
-  for(const b of ["tocar","mtocar"])$(b).setAttribute("aria-label",soa?"Parar":"Tocar");
+  for(const b of ["tocar","mtocar","ktocar"])$(b).setAttribute("aria-label",soa?"Parar":"Tocar");
   for(const b of document.querySelectorAll("[data-radio]")){const a=b.dataset.radio===agora.id;b.classList.toggle("atual",a);b.setAttribute("aria-current",a)}
   document.title=soa?agora.n+" · OnAir":"OnAir";
   if("mediaSession" in navigator&&!leitor.nativo){
@@ -125,7 +125,7 @@ function mudarFavs(n,daConta){
   favs=n.map(atual);gravar("favoritas",favs);
   if(!daConta&&ler("conta",null)){gravar("porenviar",true);enviar()}
   for(const x of document.querySelectorAll("[data-fav]"))x.setAttribute("aria-pressed",favs.some(f=>f.id===x.dataset.fav));
-  pintarMostrador();if(separador==="favoritas")mostrar();
+  pintarMostrador();pintarCarro();if(separador==="favoritas")mostrar();
 }
 function coracao(r,grande){
   const b=el("button","fav"), sim=ehFav(r);b.type="button";b.dataset.fav=r.id;
@@ -194,6 +194,7 @@ function mostrar(){
   }
   if(separador==="favoritas"){
     const p=[];
+    if(favs.length>1){const d=el("div","ordenar"), b=el("button","","Ordenar");b.type="button";b.onclick=ordenar;d.append(b);p.push(d)}
     if(favs.length)p.push(seccao("",favs));
     else p.push(recado("Toca no coração de uma rádio para a teres aqui e no mostrador do leitor.","Ver as portuguesas",()=>ir("portugal")));
     const o=ouvidas.filter(r=>!ehFav(r));if(o.length)p.push(seccao("Ouvidas há pouco",o));
@@ -261,6 +262,51 @@ $("grande").addEventListener("touchmove",e=>{if(puxao!=null)$("grande").style.tr
 for(const f of ["touchend","touchcancel"])$("grande").addEventListener(f,e=>{if(puxao==null)return;const d=e.changedTouches[0].clientY-puxao;puxao=null;$("grande").style.transform="";if(f==="touchend"&&d>110)$("grande").close()});
 $("mtocar").onclick=alternar;$("mdepois").onclick=()=>saltar(1);
 $("tocar").onclick=alternar;$("antes").onclick=()=>saltar(-1);$("depois").onclick=()=>saltar(1);
+
+/* ---------- modo carro: as favoritas em botões grandes ---------- */
+function pintarCarro(){
+  if(!$("carro").open)return;
+  const l=favs.length?favs:grupos[0][1];
+  $("kradios").replaceChildren(...l.map(r=>{const b=el("button");b.type="button";b.dataset.radio=r.id;b.append(logo(r),el("strong","",r.n));
+    b.onclick=()=>{if(agora?.id!==r.id)ouvir(r,l);else tocarDeNovo()}; // tocar sem querer na que está a dar não a cala
+    return b}));
+  pintarAgora();
+}
+function abrirCarro(){if($("carro").open)return;$("carro").showModal();pintarCarro();$("kradios").querySelector(".atual")?.scrollIntoView({block:"nearest"})}
+$("abrecarro").onclick=abrirCarro;$("abrecarro").hidden=!def.carro;
+$("ktocar").onclick=alternar;$("kantes").onclick=()=>saltar(-1);$("kdepois").onclick=()=>saltar(1);
+
+/* ---------- ordenar as favoritas: arrastar pelos três traços, ou setas do teclado ---------- */
+function ordenar(){
+  $("ordem").replaceChildren(...favs.map(r=>{
+    const l=el("li"), t=el("span","textos"), b=el("button");l.dataset.id=r.id;t.append(el("strong","",r.n));b.type="button";b.setAttribute("aria-label","Mudar "+r.n+" de sítio. Usa as setas para cima e para baixo.");
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+    b.onpointerdown=e=>levar(e,l,b);
+    b.onkeydown=e=>{const v=e.key==="ArrowUp"?l.previousElementSibling:e.key==="ArrowDown"?l.nextElementSibling:null;if(!v)return;e.preventDefault();e.key==="ArrowUp"?l.after(v):l.before(v);l.scrollIntoView({block:"nearest"});guardarOrdem()};
+    l.append(logo(r),t,b);return l;
+  }));
+  $("dordem").showModal();
+}
+function guardarOrdem(){
+  const o=[...$("ordem").children].map(l=>l.dataset.id), s=r=>{const i=o.indexOf(r.id);return i<0?o.length:i};
+  const n=[...favs].sort((a,b)=>s(a)-s(b));if(n.some((r,i)=>r!==favs[i]))mudarFavs(n);
+}
+function levar(e,l,b){
+  if(e.button)return;
+  e.preventDefault();b.setPointerCapture(e.pointerId);l.classList.add("leva");
+  const lista=$("ordem"), pega=e.clientY-l.getBoundingClientRect().top;let y=e.clientY, vez=0;
+  /* mexem-se as vizinhas e não a que vai na mão: tirá-la do sítio largava o dedo */
+  const por=()=>{
+    const c=lista.getBoundingClientRect(), topo=y-pega;
+    if(y<c.top+40)lista.scrollTop-=7;else if(y>c.bottom-40)lista.scrollTop+=7;
+    l.style.transform="";
+    for(let v;(v=l.nextElementSibling)&&topo>l.getBoundingClientRect().top+v.offsetHeight/2;)l.before(v);
+    for(let v;(v=l.previousElementSibling)&&topo<l.getBoundingClientRect().top-v.offsetHeight/2;)l.after(v);
+    l.style.transform=`translateY(${topo-l.getBoundingClientRect().top}px)`;vez=requestAnimationFrame(por);
+  };
+  const largar=()=>{cancelAnimationFrame(vez);b.onpointermove=b.onpointerup=b.onpointercancel=null;l.style.transform="";l.classList.remove("leva");guardarOrdem()};
+  b.onpointermove=e=>{y=e.clientY};b.onpointerup=b.onpointercancel=largar;por();
+}
 
 /* ---------- conta: as mesmas favoritas em todos os aparelhos ---------- */
 const paraConta=()=>favs.map(({id,n,u,s,l,pais})=>({id,n,u,s,l,pais}));
@@ -362,7 +408,7 @@ function verTempo(){
 setInterval(verTempo,5000);verTempo();
 $("dormir").onclick=$("ddormir").onclick=()=>$("tempos").showModal();
 for(const b of document.querySelectorAll("[data-min]"))b.onclick=()=>{const m=+b.dataset.min;fim=m?Date.now()+m*60000:0;verTempo();$("tempos").close();aviso(m?`A rádio desliga-se daqui a ${m} minutos.`:"Já não se desliga sozinha.")};
-for(const d of document.querySelectorAll("dialog"))d.onclick=e=>{if(e.target===d||e.target.closest("[data-fechar]"))d.close()};
+for(const d of document.querySelectorAll("dialog"))d.onclick=e=>{if(e.target===d&&d.id!=="carro"||e.target.closest("[data-fechar]"))d.close()};
 
 /* ---------- instalar, como no Norteo ---------- */
 const UA=navigator.userAgent, SO=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1)?"ios":/Android/.test(UA)?"android":"";
@@ -391,6 +437,8 @@ $("dpoupar").onchange=async()=>{
   await leitor.poupar(true);
   if(def.poupar&&agora===r){const g=leves.guardada(r);aviso(g?`${r.n}: a usar a emissão mais leve.`:g===null?`Não encontrei uma emissão mais leve da ${r.n}.`:"Não consegui procurar agora. Tento outra vez quando voltares a ligar a rádio.")};
 };
+$("dcarro").checked=!!def.carro;
+$("dcarro").onchange=()=>{const s=$("dcarro").checked;definir("carro",s);$("abrecarro").hidden=!s;if(s){$("definicoes").close();abrirCarro()}};
 $("dtocar").onchange=()=>definir("tocar",$("dtocar").checked);
 $("dlimpar").onclick=()=>{ouvidas=[];gravar("ouvidas",[]);if(separador!=="mundo"&&separador!=="portugal")mostrar();aviso("Lista apagada. As favoritas ficaram.")};
 $("definir").onclick=()=>{pintarConta();if(!$("datualizar").disabled)$("versao").textContent="Versão "+nr(VERSAO);$("definicoes").showModal();$("definicoes").scrollTop=0};
@@ -433,7 +481,7 @@ async function haNova(){
 setTimeout(haNova,2000);document.addEventListener("visibilitychange",haNova);addEventListener("pageshow",haNova);addEventListener("online",haNova);setInterval(haNova,6e4);
 let retomar=false;try{retomar=!!sessionStorage.getItem("onair:retomar");sessionStorage.removeItem("onair:retomar")}catch(e){}
 
-mostrar();pintarMostrador();
+mostrar();pintarMostrador();if(def.carro)abrirCarro();
 if((def.tocar||retomar)&&agora)leitor.tocar(agora);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{}); // guarda já a cópia mais nova
 if(window.AndroidRadio&&AndroidRadio.pronta)AndroidRadio.pronta(); // a app Android tira o símbolo de abertura

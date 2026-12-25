@@ -222,11 +222,40 @@ dialog{max-height:94dvh}
 @media(max-height:640px){#clogo .logo{width:30dvh}#botoes #tocar{width:70px;height:70px}}
 @media(max-width:350px){#acoes{gap:8px;padding:0 8px}#dormir,#cfav .fav{padding:0 11px;font-size:13px;gap:5px}}
 @media(max-height:520px){#clogo{display:none}}
+/* modo carro: tudo grande, para acertar sem olhar muito */
+#abrecarro{width:44px;height:44px;border-radius:50%;background:var(--vidro);display:grid;place-items:center}#abrecarro[hidden]{display:none}
+#abrecarro svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#carro{max-width:none;width:100%;height:100dvh;max-height:none;margin:0;border-radius:0;outline:0;background:var(--fundo);padding:calc(var(--t) + 14px) var(--r) calc(var(--b) + 14px) var(--l)}
+#carro[open]{display:grid;gap:16px;animation:none;grid-template:"agora sair" auto "radios radios" minmax(0,1fr) "botoes botoes" auto/minmax(0,1fr) auto}
+#kagora{grid-area:agora;display:flex;align-items:center;gap:14px;min-width:0}#kagora .logo{width:72px;height:72px;border-radius:18px;font-size:26px}
+#knome{font-size:25px;font-weight:700}#kagora small{font-size:17px;white-space:normal}
+#ksair{grid-area:sair;align-self:start;min-height:48px;padding:0 18px;border-radius:24px;background:var(--campo);font-size:16px;font-weight:500}
+#kbotoes{grid-area:botoes;display:flex;align-items:center;justify-content:center;gap:22px}
+#kbotoes button{width:84px;height:84px;border-radius:50%;background:var(--campo);display:grid;place-items:center}#kbotoes svg{width:42px;height:42px;fill:currentColor}
+#kbotoes #ktocar{width:104px;height:104px;background:var(--cor);color:var(--naCor)}#kbotoes #ktocar svg{width:58px;height:58px}
+#kradios{grid-area:radios;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:minmax(148px,1fr);gap:12px;padding:3px}
+#kradios button{display:grid;align-content:center;justify-items:center;gap:10px;padding:12px 8px;border-radius:24px;background:var(--quadro);min-width:0}
+#kradios .logo{width:84px;height:84px;border-radius:20px;font-size:30px}
+#kradios strong{font-size:19px;line-height:1.2;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kradios .atual{box-shadow:inset 0 0 0 4px var(--cor)}#kradios .atual .logo{outline:0;box-shadow:none}
+@media(orientation:landscape) and (min-width:640px){
+  #carro[open]{column-gap:24px;grid-template:"sair radios" auto "agora radios" minmax(0,1fr) "botoes radios" auto/minmax(280px,36%) minmax(0,1fr)}
+  #ksair{justify-self:start}#kagora{flex-direction:column;justify-content:center;text-align:center;gap:12px}#kagora .textos{flex:none;width:100%}
+  #kagora .logo{width:min(34dvh,220px);height:auto;aspect-ratio:1;border-radius:28px;font-size:60px}#knome{font-size:30px}#kagora small{font-size:19px}
+}
+@media(orientation:landscape) and (max-height:500px){#carro{padding-top:10px;padding-bottom:10px}#carro[open]{row-gap:8px}#kagora .logo{width:26dvh}#kbotoes button{width:70px;height:70px}#kbotoes #ktocar{width:88px;height:88px}#knome{font-size:24px}#kradios{grid-auto-rows:minmax(140px,1fr)}}
+/* ordenar as favoritas */
+.ordenar{display:flex;justify-content:flex-end;margin-top:-46px}.ordenar button{min-height:44px;padding:0 17px;border-radius:22px;background:var(--vidro);color:var(--cor);font-size:15px;font-weight:600}
+#ordem{list-style:none;margin:0;padding:0;border-radius:22px;background:var(--quadro);overflow:auto;max-height:56dvh}
+#ordem li{display:flex;align-items:center;gap:12px;min-height:64px;margin:0;padding-left:14px;background:var(--quadro)}#ordem li+li{border-top:1px solid var(--risco)}
+#ordem .logo{width:44px;height:44px;border-radius:11px;font-size:15px}#ordem .textos{flex:1}
+#ordem button{flex:none;width:60px;height:64px;display:grid;place-items:center;color:var(--fraca);touch-action:none;cursor:grab}#ordem button svg{width:26px;height:26px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;pointer-events:none}
+#ordem .leva{position:relative;z-index:1;box-shadow:0 6px 20px #0005;border-radius:14px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header id="barra" class="vidro"><div class="meio"><span id="titulinho" aria-hidden="true"></span><span id="cantos"><button id="instalar" type="button" hidden>Instalar</button><button id="definir" type="button" aria-label="Definições"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="raios" d="M12.00 16.60L12.00 20.40M8.02 9.70L4.73 7.80M15.98 9.70L19.27 7.80"/><path class="cheia" d="M11.00 1.75L11.23 0.33L12.77 0.33L13.00 1.75L14.22 1.94L14.87 0.66L16.34 1.14L16.12 2.56L17.22 3.12L18.24 2.10L19.49 3.01L18.84 4.30L19.70 5.16L20.99 4.51L21.90 5.76L20.88 6.78L21.44 7.88L22.86 7.66L23.34 9.13L22.06 9.78L22.25 11.00L23.67 11.23L23.67 12.77L22.25 13.00L22.06 14.22L23.34 14.87L22.86 16.34L21.44 16.12L20.88 17.22L21.90 18.24L20.99 19.49L19.70 18.84L18.84 19.70L19.49 20.99L18.24 21.90L17.22 20.88L16.12 21.44L16.34 22.86L14.87 23.34L14.22 22.06L13.00 22.25L12.77 23.67L11.23 23.67L11.00 22.25L9.78 22.06L9.13 23.34L7.66 22.86L7.88 21.44L6.78 20.88L5.76 21.90L4.51 20.99L5.16 19.70L4.30 18.84L3.01 19.49L2.10 18.24L3.12 17.22L2.56 16.12L1.14 16.34L0.66 14.87L1.94 14.22L1.75 13.00L0.33 12.77L0.33 11.23L1.75 11.00L1.94 9.78L0.66 9.13L1.14 7.66L2.56 7.88L3.12 6.78L2.10 5.76L3.01 4.51L4.30 5.16L5.16 4.30L4.51 3.01L5.76 2.10L6.78 3.12L7.88 2.56L7.66 1.14L9.13 0.66L9.78 1.94ZM4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z"/><path class="cheia" d="M11.21 7.16L11.35 6.14L12.65 6.14L12.79 7.16L13.73 7.42L14.37 6.60L15.49 7.25L15.10 8.21L15.79 8.90L16.75 8.51L17.40 9.63L16.58 10.27L16.84 11.21L17.86 11.35L17.86 12.65L16.84 12.79L16.58 13.73L17.40 14.37L16.75 15.49L15.79 15.10L15.10 15.79L15.49 16.75L14.37 17.40L13.73 16.58L12.79 16.84L12.65 17.86L11.35 17.86L11.21 16.84L10.27 16.58L9.63 17.40L8.51 16.75L8.90 15.79L8.21 15.10L7.25 15.49L6.60 14.37L7.42 13.73L7.16 12.79L6.14 12.65L6.14 11.35L7.16 11.21L7.42 10.27L6.60 9.63L7.25 8.51L8.21 8.90L8.90 8.21L8.51 7.25L9.63 6.60L10.27 7.42ZM8.7 12a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0Z"/><circle class="luz" cx="12" cy="12" r="2"/></svg></button></span></div></header>
+<header id="barra" class="vidro"><div class="meio"><span id="titulinho" aria-hidden="true"></span><span id="cantos"><button id="instalar" type="button" hidden>Instalar</button><button id="abrecarro" type="button" aria-label="Modo carro" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.700-4.600A2 2 0 0 1 8.600 5h6.800a2 2 0 0 1 1.900 1.400L19 11M5 11h14a2 2 0 0 1 2 2v5H3v-5a2 2 0 0 1 2-2zM5 18v2M19 18v2M6.500 14.500h2M15.500 14.500h2"/></svg></button><button id="definir" type="button" aria-label="Definições"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="raios" d="M12.00 16.60L12.00 20.40M8.02 9.70L4.73 7.80M15.98 9.70L19.27 7.80"/><path class="cheia" d="M11.00 1.75L11.23 0.33L12.77 0.33L13.00 1.75L14.22 1.94L14.87 0.66L16.34 1.14L16.12 2.56L17.22 3.12L18.24 2.10L19.49 3.01L18.84 4.30L19.70 5.16L20.99 4.51L21.90 5.76L20.88 6.78L21.44 7.88L22.86 7.66L23.34 9.13L22.06 9.78L22.25 11.00L23.67 11.23L23.67 12.77L22.25 13.00L22.06 14.22L23.34 14.87L22.86 16.34L21.44 16.12L20.88 17.22L21.90 18.24L20.99 19.49L19.70 18.84L18.84 19.70L19.49 20.99L18.24 21.90L17.22 20.88L16.12 21.44L16.34 22.86L14.87 23.34L14.22 22.06L13.00 22.25L12.77 23.67L11.23 23.67L11.00 22.25L9.78 22.06L9.13 23.34L7.66 22.86L7.88 21.44L6.78 20.88L5.76 21.90L4.51 20.99L5.16 19.70L4.30 18.84L3.01 19.49L2.10 18.24L3.12 17.22L2.56 16.12L1.14 16.34L0.66 14.87L1.94 14.22L1.75 13.00L0.33 12.77L0.33 11.23L1.75 11.00L1.94 9.78L0.66 9.13L1.14 7.66L2.56 7.88L3.12 6.78L2.10 5.76L3.01 4.51L4.30 5.16L5.16 4.30L4.51 3.01L5.76 2.10L6.78 3.12L7.88 2.56L7.66 1.14L9.13 0.66L9.78 1.94ZM4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z"/><path class="cheia" d="M11.21 7.16L11.35 6.14L12.65 6.14L12.79 7.16L13.73 7.42L14.37 6.60L15.49 7.25L15.10 8.21L15.79 8.90L16.75 8.51L17.40 9.63L16.58 10.27L16.84 11.21L17.86 11.35L17.86 12.65L16.84 12.79L16.58 13.73L17.40 14.37L16.75 15.49L15.79 15.10L15.10 15.79L15.49 16.75L14.37 17.40L13.73 16.58L12.79 16.84L12.65 17.86L11.35 17.86L11.21 16.84L10.27 16.58L9.63 17.40L8.51 16.75L8.90 15.79L8.21 15.10L7.25 15.49L6.60 14.37L7.42 13.73L7.16 12.79L6.14 12.65L6.14 11.35L7.16 11.21L7.42 10.27L6.60 9.63L7.25 8.51L8.21 8.90L8.90 8.21L8.51 7.25L9.63 6.60L10.27 7.42ZM8.7 12a3.3 3.3 0 1 0 6.6 0a3.3 3.3 0 1 0 -6.6 0Z"/><circle class="luz" cx="12" cy="12" r="2"/></svg></button></span></div></header>
 <h1 id="titulo" class="meio"></h1>
 <div id="pbusca" class="meio" hidden><form id="busca" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="q" type="search" placeholder="Rádios de todo o mundo" aria-label="Procurar uma rádio" autocomplete="off" enterkeyhint="search"><button id="limpar" type="button" aria-label="Limpar" hidden><i aria-hidden="true">×</i></button></form></div>
 <div id="filtros" class="meio" hidden><select id="pais" aria-label="País"></select><div id="generos" role="group" aria-label="Género"></div></div>
@@ -253,6 +282,18 @@ dialog{max-height:94dvh}
     <button id="depois" type="button" aria-label="Rádio seguinte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6v12l8.5-6zM12 6v12l8.5-6z"/></svg></button></div>
   <div id="acoes"><span id="cfav"></span><button id="dormir" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.500z"/></svg><span id="dormirt"></span></button></div>
 </dialog>
+<dialog id="carro" aria-label="Modo carro" autofocus>
+  <div id="kagora"><span id="klogo"></span><div class="textos"><strong id="knome"></strong><small id="kestado"></small></div></div>
+  <div id="kbotoes"><button id="kantes" type="button" aria-label="Rádio anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12L3.5 12zM21 6v12l-8.5-6z"/></svg></button>
+    <button id="ktocar" type="button"><svg class="vv" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.800v14.400L19 12z"/></svg><svg class="ii" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+    <button id="kdepois" type="button" aria-label="Rádio seguinte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6v12l8.5-6zM12 6v12l8.5-6z"/></svg></button></div>
+  <button id="ksair" type="button" data-fechar>App completa</button>
+  <div id="kradios"></div>
+</dialog>
+<dialog id="dordem" aria-labelledby="otitulo"><h2 id="otitulo">Ordenar favoritas</h2>
+  <p>Arrasta pelos três traços. A ordem é a mesma no modo carro e nos outros aparelhos com a tua conta.</p>
+  <ul id="ordem"></ul>
+  <button type="button" class="fechar" data-fechar>Já está</button></dialog>
 <div id="aviso" role="status" popover="manual" hidden></div>
 
 <dialog id="tempos" aria-labelledby="ttempos"><h2 id="ttempos">Desligar sozinho</h2>
@@ -274,6 +315,7 @@ dialog{max-height:94dvh}
   <h3>Aspeto</h3>
   <div class="grupo">
     <div class="op"><div id="temas" class="seg" role="group" aria-label="Claro ou escuro"><button type="button" data-t="">Automático</button><button type="button" data-t="claro">Claro</button><button type="button" data-t="escuro">Escuro</button></div></div>
+    <label class="op"><span>Modo carro<small>Abre logo com botões grandes das favoritas. Liga só no rádio do carro.</small></span><input id="dcarro" type="checkbox" role="switch"></label>
     <label class="op"><span>Letras grandes</span><input id="dletras" type="checkbox" role="switch"></label></div>
   <p class="nota">Automático: claro ou escuro, como estiver o telemóvel.</p>
   <h3>Rádio</h3>
